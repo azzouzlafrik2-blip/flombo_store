@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Flombo Store — Digital Subscriptions & Gift Cards</title>
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Flombo Store" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      background: radial-gradient(circle at top, #131c31 0%, #090d16 55%, #060911 100%);
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .card-surface {
+      background: linear-gradient(180deg, rgba(20, 29, 49, 0.92) 0%, rgba(12, 18, 32, 0.96) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+  </style>
+</head>
+<body class="pb-16">
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 glass border-b border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 flex items-center justify-center font-black text-white shadow-lg">
+          F
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg tracking-tight leading-none">Flombo Store</h1>
+          <p class="text-xs text-slate-400 mt-1">Subscriptions &amp; Gift Cards PWA</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+        <button id="tab-store" onclick="switchTab('store')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition">
+          Store
+        </button>
+        <button id="tab-orders" onclick="switchTab('orders')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition">
+          My Orders <span id="orders-badge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-800 text-indigo-300">0</span>
+        </button>
+        <button id="tab-admin" onclick="switchTab('admin')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition">
+          Admin
+        </button>
+      </nav>
+
+      <!-- Support Button -->
+      <a id="support-link" href="#" target="_blank" rel="noopener"
+         class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
+        Support
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-6 space-y-6">
+    <!-- STORE VIEW -->
+    <section id="view-store" class="space-y-5">
+      <div class="card-surface rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 font-semibold">
+            Instant Delivery via WhatsApp
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold mt-2">Digital Subscriptions &amp; Apple Gift Cards</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Subscriptions available in <strong class="text-slate-200">1m</strong> and <strong class="text-slate-200">12m</strong> only. Pay with <strong class="text-slate-200">BaridiMob</strong> or <strong class="text-slate-200">RedotPay</strong>.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setFilterCategory('ALL')" id="filter-ALL" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-950">All</button>
+          <button onclick="setFilterCategory('Subscriptions')" id="filter-Subscriptions" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 hover:bg-slate-700">Subscriptions</button>
+          <button onclick="setFilterCategory('Gift Cards')" id="filter-Gift Cards" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 hover:bg-slate-700">Gift Cards</button>
+        </div>
+      </div>
+
+      <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- MY ORDERS VIEW -->
+    <section id="view-orders" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold">My Orders</h2>
+          <p class="text-xs text-slate-400">Saved locally on your device. Tap WhatsApp to send or re-confirm any order.</p>
+        </div>
+        <button onclick="clearOrders()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25">
+          Clear History
+        </button>
+      </div>
+      <div id="orders-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ADMIN VIEW -->
+    <section id="view-admin" class="hidden space-y-6">
+      <!-- Admin Lock Screen -->
+      <div id="admin-lock" class="card-surface rounded-2xl p-6 max-w-md mx-auto text-center space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 flex items-center justify-center mx-auto font-bold text-lg">
+          🔒
+        </div>
+        <div>
+          <h2 class="text-lg font-bold">Admin Access Protected</h2>
+          <p class="text-xs text-slate-400 mt-1">Enter passcode to manage products, prices, payment info, and backups.</p>
+        </div>
+        <form onsubmit="unlockAdmin(event)" class="space-y-3">
+          <input id="admin-passcode-input" type="password" placeholder="Enter Admin Passcode"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm focus:outline-none focus:border-indigo-500" required />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-semibold text-sm text-white transition">
+            Unlock Admin
+          </button>
+        </form>
+        <p id="admin-lock-error" class="text-xs text-rose-400 hidden">Incorrect passcode. Please try again.</p>
+      </div>
+
+      <!-- Admin Dashboard Content -->
+      <div id="admin-panel" class="hidden space-y-6">
+        <div class="card-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold">Admin Control Panel</h2>
+            <p class="text-xs text-slate-400">Changes save automatically to browser storage.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportBackupJSON()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+              Export JSON
+            </button>
+            <label class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
+              Import JSON
+              <input type="file" accept="application/json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+            <button onclick="lockAdmin()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30">
+              Lock Admin
+            </button>
+          </div>
+        </div>
+
+        <!-- Payment & WhatsApp Settings -->
+        <div class="card-surface rounded-2xl p-5 space-y-4">
+          <h3 class="font-bold text-base">Payment Details &amp; WhatsApp Support</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-xs text-slate-300 font-medium">BaridiMob Details (RIP &amp; Name)</label>
+              <input id="cfg-baridimob" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs text-slate-300 font-medium">RedotPay ID (ID, Network/Currency)</label>
+              <input id="cfg-redotpay" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs text-slate-300 font-medium">WhatsApp Number</label>
+              <input id="cfg-whatsapp" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
+            </div>
+          </div>
+          <button onclick="saveSettings()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-semibold text-white">
+            Save Payment &amp; Contact Settings
+          </button>
+        </div>
+
+        <!-- Add / Edit Product Form -->
+        <div class="card-surface rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 id="product-form-title" class="font-bold text-base">Add New Product</h3>
+            <button id="cancel-edit-btn" onclick="resetProductForm()" class="hidden text-xs text-slate-400 hover:text-white underline">
+              Cancel Edit
+            </button>
+          </div>
+
+          <form onsubmit="handleProductSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <input type="hidden" id="prod-id" />
+
+            <div class="space-y-1">
+              <label class="text-xs text-slate-300">Product Name</label>
+              <input id="prod-name" type="text" placeholder="e.g. Snapchat+" required class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-xs text-slate-300">Category</label>
+              <select id="prod-category" onchange="toggleProductFieldsByCategory()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm">
+                <option value="Subscriptions">Subscriptions (1m &amp; 12m)</option>
+                <option value="Gift Cards">Gift Cards (By Country &amp; Value)</option>
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-xs text-slate-300">Image URL or Upload</label>
+              <div class="flex gap-2">
+                <input id="prod-image" type="text" placeholder="https://... or data:image/..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
+                <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold flex items-center cursor-pointer border border-slate-700">
+                  File
+                  <input type="file" accept="image/*" onchange="handleProductImageUpload(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <!-- Subscription Fields -->
+            <div id="sub-fields" class="sm:col-span-2 lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
+              <div class="space-y-1">
+                <label class="text-xs text-slate-300">1m Price (DA)</label>
+                <input id="price-1m-da" type="number" step="any" min="0" placeholder="1200" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs text-slate-300">1m Price ($)</label>
+                <input id="price-1m-usd" type="number" step="any" min="0" placeholder="4.99" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs text-slate-300">12m Price (DA)</label>
+                <input id="price-12m-da" type="number" step="any" min="0" placeholder="9500" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs text-slate-300">12m Price ($)</label>
+                <input id="price-12m-usd" type="number" step="any" min="0" placeholder="39.99" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+              </div>
+            </div>
+
+            <!-- Gift Card Fields -->
+            <div id="gc-fields" class="hidden sm:col-span-2 lg:col-span-3 space-y-2 bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
+              <label class="text-xs text-slate-300 block">
+                Gift Card Options (one per line: <code class="text-indigo-300">Country | Value Label | DA | USD</code>)
+              </label>
+              <textarea id="gc-options-text" rows="4" placeholder="United States | $10 Gift Card | 2600 | 10&#10;France | €10 Gift Card | 2800 | 11&#10;UAE | 50 AED Gift Card | 3400 | 14"
+                        class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono"></textarea>
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-3">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white transition">
+                Save Product
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Existing Products List -->
+        <div class="card-surface rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold text-base">Manage Existing Products</h3>
+          <div id="admin-products-list" class="divide-y divide-slate-800"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Checkout Modal -->
+  <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-surface rounded-2xl max-w-md w-full p-5 space-y-4 relative">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg">Complete Order</h3>
+        <button onclick="closeCheckoutModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <div id="checkout-summary" class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 text-sm space-y-1"></div>
+
+      <div class="space-y-2">
+        <label class="text-xs font-semibold text-slate-300 block">Select Payment Method</label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="pay-btn-BaridiMob" onclick="selectPaymentMethod('BaridiMob')"
+                  class="pay-method-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-indigo-500 bg-indigo-600/20 text-white">
+            BaridiMob
+          </button>
+          <button type="button" id="pay-btn-RedotPay" onclick="selectPaymentMethod('RedotPay')"
+                  class="pay-method-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-900 text-slate-300">
+            RedotPay
+          </button>
+        </div>
+      </div>
+
+      <div id="payment-instructions" class="p-3.5 rounded-xl bg-indigo-950/30 border border-indigo-500/25 text-xs text-slate-200 space-y-1"></div>
+
+      <button onclick="confirmOrderToWhatsApp()"
+              class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm text-white transition">
+        Confirm &amp; Send on WhatsApp
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASSCODE = "Aami1ne";
+    const STORAGE_KEYS = {
+      products: "flombo_v2_products",
+      settings: "flombo_v2_settings",
+      orders: "flombo_v2_orders"
+    };
+
+    const DEFAULT_SETTINGS = {
+      baridiMob: "RIP: 00799999000000000000 — Flombo Store",
+      redotPay: "RedotPay ID: 10000000 (USDT / TRC20)",
+      whatsapp: "0698867215"
+    };
+
+    const DEFAULT_PRODUCTS = [
+      {
+        id: "snapchat-plus",
+        name: "Snapchat+",
+        category: "Subscriptions",
+        image: "",
+        durations: {
+          "1m": { da: 1200, usd: 4.99 },
+          "12m": { da: 9500, usd: 39.99 }
+        }
+      },
+      {
+        id: "insta-plus",
+        name: "Insta+ Growth",
+        category: "Subscriptions",
+        image: "",
+        durations: {
+          "1m": { da: 1400, usd: 5.99 },
+          "12m": { da: 11000, usd: 44.99 }
+        }
+      },
+      {
+        id: "spotify-premium",
+        name: "Spotify Premium",
+        category: "Subscriptions",
+        image: "",
+        durations: {
+          "1m": { da: 1100, usd: 4.49 },
+          "12m": { da: 8500, usd: 34.99 }
+        }
+      },
+      {
+        id: "apple-gift-card",
+        name: "Apple Gift Card",
+        category: "Gift Cards",
+        image: "",
+        giftOptions: [
+          { country: "United States", label: "$10 Gift Card", da: 2600, usd: 10 },
+          { country: "United States", label: "$25 Gift Card", da: 6400, usd: 25 },
+          { country: "France", label: "€10 Gift Card", da: 2800, usd: 11 },
+          { country: "UAE", label: "50 AED Gift Card", da: 3400, usd: 14 },
+          { country: "Saudi Arabia", label: "50 SAR Gift Card", da: 3300, usd: 13.5 }
+        ]
+      }
+    ];
+
+    let state = {
+      products: loadJSON(STORAGE_KEYS.products, DEFAULT_PRODUCTS),
+      settings: loadJSON(STORAGE_KEYS.settings, DEFAULT_SETTINGS),
+      orders: loadJSON(STORAGE_KEYS.orders, []),
+      activeCategory: "ALL",
+      adminUnlocked: false,
+      selectedSelections: {},
+      checkoutData: null,
+      paymentMethod: "BaridiMob"
+    };
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : structuredClone(fallback);
+      } catch {
+        return structuredClone(fallback);
+      }
+    }
+
+    function saveJSON(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function cleanWhatsAppPhone(phone) {
+      let digits = String(phone || "0698867215").replace(/\D+/g, "");
+      if (digits.startsWith("0")) digits = "213" + digits.slice(1);
+      return digits || "213698867215";
+    }
+
+    function updateSupportLink() {
+      const phone = cleanWhatsAppPhone(state.settings.whatsapp);
+      const msg = encodeURIComponent("Hello Flombo Store, I need support.");
+      document.getElementById("support-link").href = `https://wa.me/${phone}?text=${msg}`;
+    }
+
+    function switchTab(tab) {
+      ["store", "orders", "admin"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition";
+        } else {
+          btn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition";
+        }
+      });
+
+      if (tab === "orders") renderOrders();
+      if (tab === "admin") renderAdminView();
+    }
+
+    function setFilterCategory(cat) {
+      state.activeCategory = cat;
+      document.querySelectorAll(".cat-btn").forEach(btn => {
+        const active = btn.id === `filter-${cat}`;
+        btn.className = active
+          ? "cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-950"
+          : "cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 hover:bg-slate-700";
+      });
+      renderStore();
+    }
+
+    function getFallbackBadge(name) {
+      return (name || "FL").trim().slice(0, 2).toUpperCase();
+    }
+
+    function renderThumbHTML(product) {
+      const badge = getFallbackBadge(product.name);
+      if (product.image && product.image.trim()) {
+        return `
+          <div class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-900 border border-slate-700/80 shrink-0 flex items-center justify-center">
+            <img src="${escapeAttr(product.image)}" alt="${escapeAttr(product.name)}"
+                 class="w-full h-full object-cover"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <span class="hidden w-full h-full items-center justify-center font-black text-sm text-indigo-300 bg-indigo-950/60">${badge}</span>
+          </div>
+        `;
+      }
+      return `
+        <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-indigo-500/20 to-fuchsia-500/20 border border-indigo-400/25 shrink-0 flex items-center justify-center font-black text-sm text-indigo-200">
+          ${badge}
+        </div>
+      `;
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function getCurrentSelection(product) {
+      if (!state.selectedSelections[product.id]) {
+        if (product.category === "Gift Cards") {
+          const opts = product.giftOptions || [];
+          const countries = [...new Set(opts.map(o => o.country))];
+          const defaultCountry = countries[0] || "United States";
+          const firstOpt = opts.find(o => o.country === defaultCountry) || opts[0] || { country: defaultCountry, label: "$10 Gift Card", da: 2600, usd: 10 };
+          state.selectedSelections[product.id] = {
+            country: firstOpt.country,
+            optionIndex: opts.indexOf(firstOpt) >= 0 ? opts.indexOf(firstOpt) : 0
+          };
+        } else {
+          state.selectedSelections[product.id] = { duration: "1m" };
+        }
+      }
+      return state.selectedSelections[product.id];
+    }
+
+    function onSelectDuration(productId, duration) {
+      state.selectedSelections[productId] = { duration };
+      renderStore();
+    }
+
+    function onSelectCountry(productId, country) {
+      const product = state.products.find(p => p.id === productId);
+      if (!product) return;
+      const opts = product.giftOptions || [];
+      const firstIdx = opts.findIndex(o => o.country === country);
+      state.selectedSelections[productId] = {
+        country,
+        optionIndex: firstIdx >= 0 ? firstIdx : 0
+      };
+      renderStore();
+    }
+
+    function onSelectGiftOption(productId, idx) {
+      const product = state.products.find(p => p.id === productId);
+      if (!product) return;
+      const opt = (product.giftOptions || [])[Number(idx)];
+      state.selectedSelections[productId] = {
+        country: opt ? opt.country : "United States",
+        optionIndex: Number(idx)
+      };
+      renderStore();
+    }
+
+    function renderStore() {
+      const grid = document.getElementById("products-grid");
+      const filtered = state.products.filter(p =>
+        state.activeCategory === "ALL" ? true : p.category === state.activeCategory
+      );
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full card-surface rounded-2xl p-8 text-center text-slate-400 text-sm">No products in this category yet.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(product => {
+        const sel = getCurrentSelection(product);
+        let controlsHTML = "";
+        let priceDA = 0;
+        let priceUSD = 0;
+        let summaryLabel = "";
+        let countryText = "";
+
+        if (product.category === "Gift Cards") {
+          const opts = product.giftOptions && product.giftOptions.length
+            ? product.giftOptions
+            : [{ country: "United States", label: "$10 Gift Card", da: 2600, usd: 10 }];
+          const countries = [...new Set(opts.map(o => o.country))];
+          const activeCountry = countries.includes(sel.country) ? sel.country : countries[0];
+          const countryOptions = opts
+            .map((o, idx) => ({ ...o, idx }))
+            .filter(o => o.country === activeCountry);
+          const chosen = opts[sel.optionIndex] && opts[sel.optionIndex].country === activeCountry
+            ? opts[sel.optionIndex]
+            : countryOptions[0];
+
+          priceDA = chosen.da;
+          priceUSD = chosen.usd;
+          summaryLabel = chosen.label;
+          countryText = activeCountry;
+
+          controlsHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <div>
+                <label class="text-[11px] text-slate-400 block mb-1">Country</label>
+                <select onchange="onSelectCountry('${product.id}', this.value)"
+                        class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-medium">
+                  ${countries.map(c => `<option value="${escapeAttr(c)}" ${c === activeCountry ? "selected" : ""}>${c}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-400 block mb-1">Value / Card</label>
+                <select onchange="onSelectGiftOption('${product.id}', this.value)"
+                        class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-medium">
+                  ${countryOptions.map(o => `<option value="${o.idx}" ${o.idx === opts.indexOf(chosen) ? "selected" : ""}>${o.label}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+          `;
+        } else {
+          const dur = sel.duration === "12m" ? "12m" : "1m";
+          const dPrices = (product.durations && product.durations[dur]) || { da: 0, usd: 0 };
+          priceDA = dPrices.da;
+          priceUSD = dPrices.usd;
+          summaryLabel = dur === "1m" ? "1 Month (1m)" : "12 Months (12m)";
+
+          controlsHTML = `
+            <div class="flex items-center gap-2 mt-3">
+              <button type="button" onclick="onSelectDuration('${product.id}', '1m')"
+                      class="px-3.5 py-1.5 rounded-xl text-xs font-bold border transition ${dur === "1m" ? "bg-indigo-600 border-indigo-500 text-white" : "bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500"}">
+                1m
+              </button>
+              <button type="button" onclick="onSelectDuration('${product.id}', '12m')"
+                      class="px-3.5 py-1.5 rounded-xl text-xs font-bold border transition ${dur === "12m" ? "bg-indigo-600 border-indigo-500 text-white" : "bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500"}">
+                12m
+              </button>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="card-surface rounded-2xl p-4 flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-medium">${product.category}</span>
+                <h3 class="font-bold text-base sm:text-lg mt-1.5 truncate">${product.name}</h3>
+                ${controlsHTML}
+              </div>
+
+              <!-- Image + Price side-by-side -->
+              <div class="flex items-center gap-3 shrink-0 bg-slate-900/75 p-2.5 rounded-2xl border border-slate-800">
+                ${renderThumbHTML(product)}
+                <div class="text-right">
+                  <div class="text-sm sm:text-base font-extrabold text-white">${Number(priceDA).toLocaleString()} DA</div>
+                  <div class="text-xs font-semibold text-emerald-400">$${Number(priceUSD)}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-3">
+              <div class="text-xs text-slate-400">
+                ${countryText ? `<span class="text-indigo-300 font-semibold">${countryText}</span> · ` : ""}<span>${summaryLabel}</span>
+              </div>
+              <button onclick="openCheckout('${product.id}')"
+                      class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold text-white transition">
+                Order Now
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openCheckout(productId) {
+      const product = state.products.find(p => p.id === productId);
+      if (!product) return;
+      const sel = getCurrentSelection(product);
+
+      let optionText = "";
+      let country = "";
+      let priceDA = 0;
+      let priceUSD = 0;
+
+      if (product.category === "Gift Cards") {
+        const opts = product.giftOptions || [];
+        const chosen = opts[sel.optionIndex] || opts[0] || { country: "United States", label: "$10 Gift Card", da: 2600, usd: 10 };
+        country = chosen.country;
+        optionText = chosen.label;
+        priceDA = chosen.da;
+        priceUSD = chosen.usd;
+      } else {
+        const dur = sel.duration === "12m" ? "12m" : "1m";
+        optionText = dur === "1m" ? "1 Month (1m)" : "12 Months (12m)";
+        const dPrices = (product.durations && product.durations[dur]) || { da: 0, usd: 0 };
+        priceDA = dPrices.da;
+        priceUSD = dPrices.usd;
+      }
+
+      state.checkoutData = {
+        productName: product.name,
+        category: product.category,
+        optionText,
+        country,
+        priceDA,
+        priceUSD
+      };
+
+      document.getElementById("checkout-summary").innerHTML = `
+        <div class="font-bold text-white">${product.name}</div>
+        <div class="text-xs text-slate-300">Package / Duration: <strong>${optionText}</strong>${country ? ` · Country: <strong>${country}</strong>` : ""}</div>
+        <div class="text-xs text-emerald-300 font-semibold pt-1">Price: ${Number(priceDA).toLocaleString()} DA / $${Number(priceUSD)}</div>
+      `;
+
+      selectPaymentMethod(state.paymentMethod || "BaridiMob");
+      document.getElementById("checkout-modal").classList.remove("hidden");
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById("checkout-modal").classList.add("hidden");
+    }
+
+    function selectPaymentMethod(method) {
+      state.paymentMethod = method;
+      ["BaridiMob", "RedotPay"].forEach(m => {
+        const btn = document.getElementById(`pay-btn-${m}`);
+        btn.className = m === method
+          ? "pay-method-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-indigo-500 bg-indigo-600/20 text-white"
+          : "pay-method-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-900 text-slate-300";
+      });
+
+      const box = document.getElementById("payment-instructions");
+      if (method === "BaridiMob") {
+        box.innerHTML = `<div class="font-bold text-indigo-300">BaridiMob Payment Info:</div><div>${state.settings.baridiMob}</div>`;
+      } else {
+        box.innerHTML = `<div class="font-bold text-indigo-300">RedotPay Payment Info:</div><div>${state.settings.redotPay}</div>`;
+      }
+    }
+
+    function buildWhatsAppOrderMessage(order) {
+      const lines = [
+        "New Order — Flombo Store",
+        `Product: ${order.productName}`,
+        `Duration / Option: ${order.optionText}`,
+        order.country ? `Country: ${order.country}` : null,
+        `Price: ${Number(order.priceDA).toLocaleString()} DA / $${Number(order.priceUSD)}`,
+        `Payment Method: ${order.paymentMethod}`
+      ].filter(Boolean);
+      return lines.join("\n");
+    }
+
+    function confirmOrderToWhatsApp() {
+      if (!state.checkoutData) return;
+      const order = {
+        id: "ORD-" + Date.now().toString().slice(-6),
+        date: new Date().toLocaleString(),
+        paymentMethod: state.paymentMethod,
+        ...state.checkoutData
+      };
+
+      state.orders.unshift(order);
+      saveJSON(STORAGE_KEYS.orders, state.orders);
+      updateOrdersBadge();
+
+      const phone = cleanWhatsAppPhone(state.settings.whatsapp);
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(buildWhatsAppOrderMessage(order))}`;
+      closeCheckoutModal();
+      window.open(url, "_blank", "noopener");
+    }
+
+    function updateOrdersBadge() {
+      document.getElementById("orders-badge").textContent = String(state.orders.length);
+    }
+
+    function renderOrders() {
+      const list = document.getElementById("orders-list");
+      updateOrdersBadge();
+      if (!state.orders.length) {
+        list.innerHTML = `<div class="card-surface rounded-2xl p-8 text-center text-slate-400 text-sm">No orders recorded yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = state.orders.map((o, i) => `
+        <div class="card-surface rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm text-white">${o.productName}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300">${o.paymentMethod}</span>
+            </div>
+            <div class="text-xs text-slate-300">${o.optionText}${o.country ? ` · ${o.country}` : ""} · <strong class="text-emerald-300">${Number(o.priceDA).toLocaleString()} DA / $${Number(o.priceUSD)}</strong></div>
+            <div class="text-[11px] text-slate-500">${o.id} · ${o.date}</div>
+          </div>
+          <button onclick="reopenOrderWhatsApp(${i})"
+                  class="px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold shrink-0">
+            Send on WhatsApp
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function reopenOrderWhatsApp(index) {
+      const order = state.orders[index];
+      if (!order) return;
+      const phone = cleanWhatsAppPhone(state.settings.whatsapp);
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(buildWhatsAppOrderMessage(order))}`, "_blank", "noopener");
+    }
+
+    function clearOrders() {
+      state.orders = [];
+      saveJSON(STORAGE_KEYS.orders, []);
+      renderOrders();
+    }
+
+    function unlockAdmin(e) {
+      e.preventDefault();
+      const val = document.getElementById("admin-passcode-input").value;
+      if (val === ADMIN_PASSCODE) {
+        state.adminUnlocked = true;
+        document.getElementById("admin-passcode-input").value = "";
+        document.getElementById("admin-lock-error").classList.add("hidden");
+        renderAdminView();
+      } else {
+        document.getElementById("admin-lock-error").classList.remove("hidden");
+      }
+    }
+
+    function lockAdmin() {
+      state.adminUnlocked = false;
+      renderAdminView();
+    }
+
+    function renderAdminView() {
+      document.getElementById("admin-lock").classList.toggle("hidden", state.adminUnlocked);
+      document.getElementById("admin-panel").classList.toggle("hidden", !state.adminUnlocked);
+      if (!state.adminUnlocked) return;
+
+      document.getElementById("cfg-baridimob").value = state.settings.baridiMob || "";
+      document.getElementById("cfg-redotpay").value = state.settings.redotPay || "";
+      document.getElementById("cfg-whatsapp").value = state.settings.whatsapp || "";
+      toggleProductFieldsByCategory();
+      renderAdminProductsList();
+    }
+
+    function saveSettings() {
+      state.settings = {
+        baridiMob: document.getElementById("cfg-baridimob").value.trim(),
+        redotPay: document.getElementById("cfg-redotpay").value.trim(),
+        whatsapp: document.getElementById("cfg-whatsapp").value.trim() || "0698867215"
+      };
+      saveJSON(STORAGE_KEYS.settings, state.settings);
+      updateSupportLink();
+      alert("Settings saved.");
+    }
+
+    function toggleProductFieldsByCategory() {
+      const cat = document.getElementById("prod-category").value;
+      document.getElementById("sub-fields").classList.toggle("hidden", cat !== "Subscriptions");
+      document.getElementById("gc-fields").classList.toggle("hidden", cat !== "Gift Cards");
+    }
+
+    function handleProductImageUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("prod-image").value = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetProductForm() {
+      document.getElementById("prod-id").value = "";
+      document.getElementById("prod-name").value = "";
+      document.getElementById("prod-category").value = "Subscriptions";
+      document.getElementById("prod-image").value = "";
+      document.getElementById("price-1m-da").value = "";
+      document.getElementById("price-1m-usd").value = "";
+      document.getElementById("price-12m-da").value = "";
+      document.getElementById("price-12m-usd").value = "";
+      document.getElementById("gc-options-text").value = "";
+      document.getElementById("product-form-title").textContent = "Add New Product";
+      document.getElementById("cancel-edit-btn").classList.add("hidden");
+      toggleProductFieldsByCategory();
+    }
+
+    function handleProductSubmit(e) {
+      e.preventDefault();
+      const existingId = document.getElementById("prod-id").value;
+      const name = document.getElementById("prod-name").value.trim();
+      const category = document.getElementById("prod-category").value;
+      const image = document.getElementById("prod-image").value.trim();
+
+      let productObj = {
+        id: existingId || (name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4)),
+        name,
+        category,
+        image
+      };
+
+      if (category === "Gift Cards") {
+        const lines = document.getElementById("gc-options-text").value
+          .split("\n")
+          .map(l => l.trim())
+          .filter(Boolean);
+        const parsed = lines.map(line => {
+          const parts = line.split("|").map(s => s.trim());
+          return {
+            country: parts[0] || "United States",
+            label: parts[1] || "$10 Gift Card",
+            da: Number(parts[2] || 0),
+            usd: Number(parts[3] || 0)
+          };
+        });
+        productObj.giftOptions = parsed.length
+          ? parsed
+          : [{ country: "United States", label: "$10 Gift Card", da: 2600, usd: 10 }];
+      } else {
+        productObj.durations = {
+          "1m": {
+            da: Number(document.getElementById("price-1m-da").value || 0),
+            usd: Number(document.getElementById("price-1m-usd").value || 0)
+          },
+          "12m": {
+            da: Number(document.getElementById("price-12m-da").value || 0),
+            usd: Number(document.getElementById("price-12m-usd").value || 0)
+          }
+        };
+      }
+
+      const idx = state.products.findIndex(p => p.id === productObj.id);
+      if (idx >= 0) {
+        state.products[idx] = productObj;
+      } else {
+        state.products.push(productObj);
+      }
+
+      saveJSON(STORAGE_KEYS.products, state.products);
+      resetProductForm();
+      renderStore();
+      renderAdminProductsList();
+    }
+
+    function editProduct(id) {
+      const p = state.products.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById("prod-id").value = p.id;
+      document.getElementById("prod-name").value = p.name;
+      document.getElementById("prod-category").value = p.category;
+      document.getElementById("prod-image").value = p.image || "";
+      document.getElementById("product-form-title").textContent = `Edit Product: ${p.name}`;
+      document.getElementById("cancel-edit-btn").classList.remove("hidden");
+      toggleProductFieldsByCategory();
+
+      if (p.category === "Gift Cards") {
+        const lines = (p.giftOptions || []).map(o => `${o.country} | ${o.label} | ${o.da} | ${o.usd}`);
+        document.getElementById("gc-options-text").value = lines.join("\n");
+      } else {
+        document.getElementById("price-1m-da").value = p.durations?.["1m"]?.da ?? "";
+        document.getElementById("price-1m-usd").value = p.durations?.["1m"]?.usd ?? "";
+        document.getElementById("price-12m-da").value = p.durations?.["12m"]?.da ?? "";
+        document.getElementById("price-12m-usd").value = p.durations?.["12m"]?.usd ?? "";
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteProduct(id) {
+      if (!confirm("Delete this product?")) return;
+      state.products = state.products.filter(p => p.id !== id);
+      saveJSON(STORAGE_KEYS.products, state.products);
+      renderStore();
+      renderAdminProductsList();
+    }
+
+    function renderAdminProductsList() {
+      const container = document.getElementById("admin-products-list");
+      container.innerHTML = state.products.map(p => `
+        <div class="py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            ${renderThumbHTML(p)}
+            <div class="min-w-0">
+              <div class="font-bold text-sm truncate">${p.name}</div>
+              <div class="text-xs text-slate-400">${p.category}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="editProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Edit</button>
+            <button onclick="deleteProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-semibold">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function exportBackupJSON() {
+      const payload = {
+        products: state.products,
+        settings: state.settings,
+        orders: state.orders
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "flombo-store-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.products)) {
+            state.products = data.products;
+            saveJSON(STORAGE_KEYS.products, state.products);
+          }
+          if (data.settings && typeof data.settings === "object") {
+            state.settings = { ...DEFAULT_SETTINGS, ...data.settings };
+            saveJSON(STORAGE_KEYS.settings, state.settings);
+          }
+          if (Array.isArray(data.orders)) {
+            state.orders = data.orders;
+            saveJSON(STORAGE_KEYS.orders, state.orders);
+          }
+          updateSupportLink();
+          updateOrdersBadge();
+          renderStore();
+          renderOrders();
+          renderAdminView();
+          alert("Backup imported successfully.");
+        } catch {
+          alert("Invalid JSON backup file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    updateSupportLink();
+    updateOrdersBadge();
+    renderStore();
+  </script>
+</body>
+</html>
