@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Flombo Store · Digital Subscriptions</title>
+  <meta name="description" content="Flombo Store - Instant digital subscriptions in Algeria via BaridiMob & RedotPay.">
+  
+  <!-- iOS Web App (PWA) Settings -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Flombo Store">
+  <meta name="theme-color" content="#020617">
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.4/babel.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: #020617;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      padding-top: var(--sat);
+      padding-bottom: calc(84px + var(--sab));
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-sheet { animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- Auto-generate iOS App Icon & Web Manifest for Flombo Store -->
+  <script>
+    (function setupPWA() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      
+      const grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, '#6366f1');
+      grad.addColorStop(0.5, '#8b5cf6');
+      grad.addColorStop(1, '#ec4899');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.beginPath();
+      ctx.arc(410, 100, 160, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 260px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('F', 256, 272);
+
+      const iconUrl = canvas.toDataURL('image/png');
+      const appleIcon = document.createElement('link');
+      appleIcon.rel = 'apple-touch-icon';
+      appleIcon.href = iconUrl;
+      document.head.appendChild(appleIcon);
+
+      const manifest = {
+        name: "Flombo Store",
+        short_name: "Flombo Store",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#020617",
+        theme_color: "#020617",
+        icons: [{ src: iconUrl, sizes: "512x512", type: "image/png" }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(blob);
+      document.head.appendChild(manifestLink);
+    })();
+  </script>
+
+  <script type="text/plain" id="src">
+    const { useState, useEffect } = React;
+
+    type Months = 1 | 3 | 6 | 12;
+    type Product = { id: string; name: string; cat: string; inStock: boolean; dzd: Record<Months, number>; usd: Record<Months, number>; codes: string[] };
+    type Order = { id: string; pid: string; name: string; phone: string; months: Months; method: "BaridiMob" | "RedotPay"; amount: number;
+      tx: string; receipt: string; status: "Pending" | "Active" | "Expired" | "Rejected"; created: string; start?: string; code?: string };
+    type DB = { products: Product[]; orders: Order[] };
+    type P = { db: DB; setDB: (f: (d: DB) => DB) => void; toast: (m: string) => void };
+
+    const WA = "213698867215";
+    const SUPPORT = "0698867215";
+    const waLink = (to: string, text: string) => `https://wa.me/${to}?text=${encodeURIComponent(text)}`;
+
+    /* ⚠️ ضع معلومات الدفع الحقيقية الخاصة بمتجر Flombo Store هنا */
+    const PAY = {
+      BaridiMob: "RIP: 00799999000000000000 · Name: FLOMBO STORE",
+      RedotPay: "RedotPay ID: 123456789 · USDT (TRC20/BEP20)"
+    };
+
+    const DUR: Months[] = [1, 3, 6, 12];
+    const money = (n: number, c: string) => c === "usd" ? "$" + n.toFixed(2) : n.toLocaleString("en-US") + " DA";
+    const tier = (m: number) => ({ 1: m, 3: +(m * 2.8).toFixed(2), 6: +(m * 5.4).toFixed(2), 12: +(m * 10).toFixed(2) });
+    const newProduct = (name = "", cat = "Social", dzd = 500, usd = 2, n = 0): Product => ({
+      id: Math.random().toString(36).slice(2, 8), name, cat, inStock: true,
+      dzd: tier(dzd), usd: tier(usd), codes: Array.from({ length: n }, (_, i) => `FLOMBO-${i + 1}-${name.slice(0,4).toUpperCase()}`)
+    });
+
+    const seed = (): DB => ({
+      orders: [],
+      products: [
+        newProduct("Snapchat+", "Social", 500, 2, 5),
+        newProduct("Instagram Growth (content & ads)", "Social", 3500, 14, 3),
+        newProduct("Meta Verified setup help", "Social", 2800, 12, 2),
+        newProduct("Spotify Premium Individual", "Music", 700, 3, 6),
+        newProduct("Spotify Premium Duo", "Music", 950, 4, 2),
+        newProduct("Spotify Premium Family", "Music", 1200, 5, 4),
+        newProduct("Netflix 4K Shared Profile", "Streaming", 900, 4, 5),
+        newProduct("Netflix 4K Private Account", "Streaming", 2800, 12, 2)
+      ]
+    });
+
+    const endDate = (o: Order) => { const d = new Date(o.start || o.created); d.setMonth(d.getMonth() + o.months); return d; };
+    const left = (o: Order) => Math.ceil((endDate(o).getTime() - Date.now()) / 864e5);
+    const state = (o: Order) => o.status === "Active" && left(o) <= 0 ? "Expired" : o.status;
+    const KEY = "flombo-store-v1";
+
+    const load = (): DB => { try { return JSON.parse(localStorage.getItem(KEY) || "") as DB; } catch { return seed(); } };
+    function useDB() {
+      const [db, setDB] = useState<DB>(load);
+      useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} }, [db]);
+      return [db, setDB] as const;
+    }
+
+    const catIcon = (c: string) => {
+      const l = c.toLowerCase();
+      if (l.includes("social")) return "✨";
+      if (l.includes("music")) return "🎧";
+      if (l.includes("stream")) return "🎬";
+      if (l.includes("game")) return "🎮";
+      return "⚡";
+    };
+
+    const card = "rounded-3xl border border-slate-800/80 bg-slate-900/90 p-4 shadow-lg shadow-black/20";
+    const field = "w-full rounded-2xl border border-slate-700/80 bg-slate-950/90 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none transition";
+    const btnPrimary = "rounded-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/25 active:scale-[0.98] transition disabled:opacity-40";
+    const btnGhost = "rounded-2xl border border-slate-700/80 bg-slate-800/40 px-3.5 py-2.5 text-sm font-medium text-slate-200 active:scale-[0.98] transition";
+
+    function Checkout({ p, months, setDB, toast, close }: P & { p: Product; months: Months; close: () => void }) {
+      const [method, setMethod] = useState<Order["method"]>("BaridiMob");
+      const [phone, setPhone] = useState("");
+      const [tx, setTx] = useState("");
+      const [receipt, setReceipt] = useState("");
+      const [done, setDone] = useState("");
+      const amount = method === "BaridiMob" ? p.dzd[months] : p.usd[months];
+
+      const upload = (file?: File) => {
+        if (!file) return;
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          const k = Math.min(1, 700 / Math.max(img.width, img.height));
+          c.width = img.width * k; c.height = img.height * k;
+          c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+          setReceipt(c.toDataURL("image/jpeg", 0.6));
+        };
+        img.onerror = () => toast("Please upload a valid image");
+        img.src = URL.createObjectURL(file);
+      };
+
+      const submit = () => {
+        if (!/^0[567]\d{8}$/.test(phone)) return toast("Enter a valid Algerian number (05/06/07...)");
+        if (!tx.trim() && !receipt) return toast("Add transaction ID or upload receipt");
+        const id = "FLB-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+        setDB(d => ({
+          ...d,
+          orders: [{ id, pid: p.id, name: p.name, phone, months, method, amount, tx: tx.trim(), receipt, status: "Pending", created: new Date().toISOString() }, ...d.orders]
+        }));
+        setDone(id);
+      };
+
+      const copyPay = () => {
+        navigator.clipboard?.writeText(PAY[method]);
+        toast("Payment details copied!");
+      };
+
+      return (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4" onClick={close}>
+          <div className="animate-sheet w-full max-w-md rounded-t-3xl sm:rounded-3xl border-t sm:border border-slate-800 bg-slate-900 p-5 pb-8 space-y-4 max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+            <div className="mx-auto h-1.5 w-12 rounded-full bg-slate-700 sm:hidden" />
+            {done ? (
+              <div className="space-y-4 text-center py-2">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 text-3xl">✅</div>
+                <h3 className="text-xl font-extrabold">Order Received!</h3>
+                <p className="text-sm text-slate-400">Save your tracking code to check your activation status anytime.</p>
+                <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3">
+                  <span className="text-xs text-slate-400 block">Tracking Code</span>
+                  <code className="text-xl font-black tracking-wider text-emerald-300">{done}</code>
+                </div>
+                <a className={btnPrimary + " block w-full text-center"} target="_blank" rel="noopener" href={waLink(WA, `Hello Flombo Store, please activate my order ${done}.`)}>
+                  Send Order on WhatsApp
+                </a>
+                <button className={btnGhost + " w-full"} onClick={close}>Done</button>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-start justify-between">
+                  <div>
+                    <span className="text-xs font-semibold uppercase tracking-wider text-indigo-400">Flombo Checkout</span>
+                    <h3 className="text-lg font-extrabold">{p.name}</h3>
+                    <p className="text-xs text-slate-400">Duration: {months} {months === 1 ? "Month" : "Months"}</p>
+                  </div>
+                  <button onClick={close} className="rounded-full bg-slate-800 p-2 text-slate-400 hover:text-white">✕</button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  {(["BaridiMob", "RedotPay"] as const).map(m => (
+                    <button key={m} className={m === method ? btnPrimary : btnGhost} onClick={() => setMethod(m)}>
+                      {m === "BaridiMob" ? "🇩🇿 BaridiMob" : "💳 RedotPay"}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-between rounded-2xl bg-slate-950 p-3.5 border border-slate-800">
+                  <div>
+                    <span className="text-xs text-slate-400 block">Total to pay</span>
+                    <span className="text-2xl font-black text-white">{money(amount, method === "BaridiMob" ? "dzd" : "usd")}</span>
+                  </div>
+                  <button onClick={copyPay} className="rounded-xl bg-indigo-500/15 px-3 py-2 text-xs font-bold text-indigo-300 active:scale-95">
+                    Copy Info
+                  </button>
+                </div>
+
+                <p className="rounded-2xl bg-slate-950/70 p-3 text-xs text-slate-300 border border-slate-800/80 break-words leading-relaxed">
+                  {PAY[method]}
+                </p>
+
+                <div className="space-y-2.5">
+                  <input className={field} inputMode="tel" placeholder="Your WhatsApp number (05/06/07...)" value={phone} onChange={e => setPhone(e.target.value.replace(/\D/g, ""))} />
+                  <input className={field} placeholder={method === "BaridiMob" ? "Transaction ID / Reference" : "Transaction Hash / ID"} value={tx} onChange={e => setTx(e.target.value)} />
+                  <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-700 bg-slate-950/50 p-3 text-xs text-slate-300 hover:border-indigo-500">
+                    <span>📸 {receipt ? "Receipt attached (Tap to change)" : "Upload payment receipt screenshot"}</span>
+                    <input type="file" accept="image/*" className="hidden" onChange={e => upload(e.target.files?.[0])} />
+                  </label>
+                  {receipt && <img src={receipt} alt="Receipt" className="mx-auto max-h-32 rounded-xl border border-slate-800" />}
+                </div>
+
+                <button className={btnPrimary + " w-full"} onClick={submit}>Confirm & Submit Order</button>
+              </>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function ProductCard({ p, onBuy }: { p: Product; onBuy: (m: Months) => void }) {
+      const [m, setM] = useState<Months>(1);
+      const ok = p.inStock && p.codes.length > 0;
+      return (
+        <div className={card + " flex flex-col justify-between space-y-4 transition hover:border-indigo-500/40"}>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1 rounded-full bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300">
+                {catIcon(p.cat)} {p.cat}
+              </span>
+              <span className={"inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold " + (ok ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400")}>
+                <span className={"h-1.5 w-1.5 rounded-full " + (ok ? "bg-emerald-400" : "bg-rose-400")} />
+                {ok ? "Instant Delivery" : "Out of Stock"}
+              </span>
+            </div>
+            <h3 className="text-lg font-extrabold text-white leading-snug">{p.name}</h3>
+          </div>
+
+          <div className="space-y-3">
+            <div className="grid grid-cols-4 gap-1.5 rounded-2xl bg-slate-950 p-1 border border-slate-800/80">
+              {DUR.map(d => (
+                <button
+                  key={d}
+                  onClick={() => setM(d)}
+                  className={"rounded-xl py-1.5 text-xs font-bold transition " + (d === m ? "bg-indigo-500 text-white shadow" : "text-slate-400 hover:text-white")}
+                >
+                  {d}m
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-baseline justify-between">
+              <div>
+                <span className="text-2xl font-black text-white">{money(p.dzd[m], "dzd")}</span>
+                <span className="ml-1.5 text-xs font-medium text-slate-400">/ {money(p.usd[m], "usd")}</span>
+              </div>
+              {m > 1 && <span className="rounded-lg bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-300">Save</span>}
+            </div>
+
+            <button className={btnPrimary + " w-full"} disabled={!ok} onClick={() => onBuy(m)}>
+              {ok ? "Buy Now" : "Sold Out"}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    function Storefront(props: P) {
+      const [cat, setCat] = useState("All");
+      const [q, setQ] = useState("");
+      const [buy, setBuy] = useState<{ p: Product; months: Months } | null>(null);
+      const all = props.db.products;
+
+      return (
+        <div className="space-y-5">
+          {/* Hero Banner */}
+          <div className="relative overflow-hidden rounded-3xl border border-indigo-500/20 bg-gradient-to-br from-indigo-950/80 via-slate-900 to-fuchsia-950/40 p-5 sm:p-7">
+            <div className="relative z-10 space-y-2">
+              <span className="inline-block rounded-full bg-indigo-500/20 px-3 py-1 text-xs font-bold text-indigo-300">
+                🇩🇿 Algeria's #1 Digital Store
+              </span>
+              <h1 className="text-2xl font-black tracking-tight text-white sm:text-4xl">
+                Premium Subscriptions, <span className="bg-gradient-to-r from-indigo-400 to-fuchsia-400 bg-clip-text text-transparent">Instant Access.</span>
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-300 max-w-lg">
+                1 to 12 months plans. Pay securely via BaridiMob or RedotPay and track your activation in real time.
+              </p>
+            </div>
+          </div>
+
+          {/* Search & Filter */}
+          <div className="space-y-3">
+            <div className="relative">
+              <span className="absolute left-4 top-3.5 text-slate-400 text-sm">🔍</span>
+              <input className={field + " pl-10"} placeholder="Search Netflix, Spotify, Snapchat+..." value={q} onChange={e => setQ(e.target.value)} />
+            </div>
+            <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              {["All", ...Array.from(new Set(all.map(p => p.cat)))].map(c => (
+                <button
+                  key={c}
+                  onClick={() => setCat(c)}
+                  className={"shrink-0 rounded-full px-4 py-2 text-xs font-bold transition " + (c === cat ? "bg-white text-slate-950 shadow" : "bg-slate-900 text-slate-300 border border-slate-800")}
+                >
+                  {c === "All" ? "🔥 All" : `${catIcon(c)} ${c}`}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Grid */}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {all.filter(p => (cat === "All" || p.cat === cat) && p.name.toLowerCase().includes(q.toLowerCase())).map(p => (
+              <ProductCard key={p.id} p={p} onBuy={months => setBuy({ p, months })} />
+            ))}
+          </div>
+
+          {buy && <Checkout {...props} {...buy} close={() => setBuy(null)} />}
+        </div>
+      );
+    }
+
+    function Track({ db, toast }: { db: DB; toast: (m: string) => void }) {
+      const [id, setId] = useState("");
+      const [phone, setPhone] = useState("");
+      const o = db.orders.find(x => x.id === id.trim().toUpperCase() && x.phone === phone.trim());
+
+      return (
+        <div className="mx-auto max-w-md space-y-4">
+          <div className="space-y-1">
+            <h2 className="text-2xl font-black">Track Your Order</h2>
+            <p className="text-xs text-slate-400">Enter your Flombo tracking code and WhatsApp number.</p>
+          </div>
+          <div className={card + " space-y-3"}>
+            <input className={field} placeholder="Tracking code (e.g. FLB-8X2A)" value={id} onChange={e => setId(e.target.value)} />
+            <input className={field} inputMode="tel" placeholder="WhatsApp number used" value={phone} onChange={e => setPhone(e.target.value)} />
+          </div>
+
+          {o && (
+            <div className={card + " space-y-3 border-indigo-500/40"}>
+              <div className="flex items-center justify-between">
+                <b className="text-base">{o.name}</b>
+                <span className={"rounded-full px-3 py-1 text-xs font-bold " + (state(o) === "Active" ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-500/15 text-amber-300")}>
+                  {state(o) === "Pending" ? "⏳ Pending Verification" : state(o)}
+                </span>
+              </div>
+              {state(o) === "Active" && (
+                <div className="rounded-2xl bg-slate-950 p-3.5 border border-emerald-500/30 space-y-2">
+                  <span className="text-xs text-slate-400 block">Your Activation Code / Account:</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <code className="text-sm font-bold text-emerald-300 break-all">{o.code}</code>
+                    <button onClick={() => { navigator.clipboard?.writeText(o.code || ""); toast("Code copied!"); }} className="shrink-0 rounded-xl bg-emerald-500/20 px-3 py-1.5 text-xs font-bold text-emerald-300">
+                      Copy
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-slate-400">Valid until: {endDate(o).toLocaleDateString("en-GB")}</p>
+                </div>
+              )}
+            </div>
+          )}
+          {id && phone && !o && <p className="text-center text-sm text-slate-400">No matching order found. Check both fields.</p>}
+        </div>
+      );
+    }
+
+    function Admin({ db, setDB, toast }: P) {
+      const [ok, setOk] = useState(false);
+      const [pass, setPass] = useState("");
+      const [tab, setTab] = useState("Orders");
+      const [filter, setFilter] = useState("All");
+      const [edit, setEdit] = useState<Product | null>(null);
+
+      if (!ok) return (
+        <div className="mx-auto max-w-sm pt-6">
+          <div className={card + " space-y-4 text-center"}>
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-500/15 text-xl">🔐</div>
+            <h2 className="text-lg font-extrabold">Flombo Admin</h2>
+            <input className={field} type="password" placeholder="Passcode (default: admin123)" value={pass} onChange={e => setPass(e.target.value)} />
+            <button className={btnPrimary + " w-full"} onClick={() => pass === "admin123" ? setOk(true) : toast("Wrong passcode")}>Unlock Dashboard</button>
+          </div>
+        </div>
+      );
+
+      const patch = (id: string, v: Partial<Order>) => setDB(d => ({ ...d, orders: d.orders.map(o => o.id === id ? { ...o, ...v } : o) }));
+      const approve = (o: Order) => {
+        const code = db.products.find(p => p.id === o.pid)?.codes[0];
+        if (!code) return toast("Add a code to this product first!");
+        setDB(d => ({
+          products: d.products.map(p => p.id === o.pid ? { ...p, codes: p.codes.slice(1) } : p),
+          orders: d.orders.map(x => x.id === o.id ? { ...x, status: "Active", code, start: new Date().toISOString() } : x)
+        }));
+        toast("Approved & code assigned!");
+      };
+      const save = () => {
+        if (!edit) return;
+        if (!edit.name.trim() || DUR.some(m => !(edit.dzd[m] > 0 && edit.usd[m] > 0))) return toast("Fill name and all prices");
+        const p = { ...edit, codes: edit.codes.filter(c => c.trim()) };
+        setDB(d => ({ ...d, products: d.products.some(x => x.id === p.id) ? d.products.map(x => x.id === p.id ? p : x) : [...d.products, p] }));
+        setEdit(null); toast("Product saved!");
+      };
+
+      const paid = db.orders.filter(o => o.status === "Active" || o.status === "Expired");
+      const sum = (m: string) => paid.filter(o => o.method === m).reduce((s, o) => s + o.amount, 0);
+      const stats = [
+        ["DZD Sales", money(sum("BaridiMob"), "dzd")],
+        ["USD Sales", money(sum("RedotPay"), "usd")],
+        ["Active", db.orders.filter(o => state(o) === "Active").length],
+        ["Pending", db.orders.filter(o => o.status === "Pending").length]
+      ];
+      const soon = db.orders.filter(o => state(o) === "Active" && left(o) <= 7);
+
+      return (
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {stats.map(([l, v]) => (
+              <div key={l} className={card + " p-3"}>
+                <p className="text-[11px] font-medium text-slate-400">{l}</p>
+                <b className="text-base font-black text-white">{v}</b>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex gap-2">
+            {["Orders", "Products", "Expiring"].map(t => (
+              <button key={t} className={t === tab ? btnPrimary : btnGhost} onClick={() => setTab(t)}>{t}</button>
+            ))}
+          </div>
+
+          {tab === "Orders" && (
+            <div className="space-y-3">
+              <select className={field} value={filter} onChange={e => setFilter(e.target.value)}>
+                {["All", "Pending", "Active", "Expired", "Rejected"].map(s => <option key={s}>{s}</option>)}
+              </select>
+              {db.orders.filter(o => filter === "All" || state(o) === filter).map(o => (
+                <div key={o.id} className={card + " space-y-2.5"}>
+                  <div className="flex justify-between items-start">
+                    <b>{o.id} · {o.name}</b>
+                    <span className="text-xs font-bold text-indigo-400">{state(o)}</span>
+                  </div>
+                  <p className="text-xs text-slate-400 break-words">
+                    📞 {o.phone} · {o.months}m · {o.method} ({money(o.amount, o.method === "RedotPay" ? "usd" : "dzd")})<br />
+                    Tx: {o.tx || "See receipt"}
+                  </p>
+                  {o.receipt && <img src={o.receipt} alt="Receipt" className="max-h-60 rounded-xl border border-slate-800" />}
+                  {o.status === "Pending" && (
+                    <div className="flex gap-2">
+                      <button className={btnPrimary + " flex-1"} onClick={() => approve(o)}>Approve</button>
+                      <button className={btnGhost} onClick={() => patch(o.id, { status: "Rejected" })}>Reject</button>
+                    </div>
+                  )}
+                  {o.status === "Active" && <button className={btnGhost + " text-xs"} onClick={() => patch(o.id, { status: "Expired" })}>Mark Expired</button>}
+                </div>
+              ))}
+              {!db.orders.length && <p className="text-center text-sm text-slate-400 py-6">No orders yet.</p>}
+            </div>
+          )}
+
+          {tab === "Products" && (
+            <div className="space-y-3">
+              <button className={btnPrimary + " w-full"} onClick={() => setEdit(newProduct())}>+ Add New Subscription Plan</button>
+              {edit && (
+                <div className={card + " space-y-3 border-indigo-500/40"}>
+                  <input className={field} placeholder="Plan name (e.g. Netflix 4K)" value={edit.name} onChange={e => setEdit({ ...edit, name: e.target.value })} />
+                  <input className={field} placeholder="Category (Social, Music, Streaming...)" value={edit.cat} onChange={e => setEdit({ ...edit, cat: e.target.value })} />
+                  {DUR.map(m => (
+                    <div key={m} className="flex items-center gap-2 text-xs">
+                      <span className="w-8 font-bold">{m}m</span>
+                      {(["dzd", "usd"] as const).map(c => (
+                        <input key={c} className={field} type="number" placeholder={c.toUpperCase()} value={edit[c][m]} onChange={e => setEdit({ ...edit, [c]: { ...edit[c], [m]: +e.target.value } })} />
+                      ))}
+                    </div>
+                  ))}
+                  <textarea className={field} rows={4} placeholder="Codes / Accounts (one per line)" value={edit.codes.join("\n")} onChange={e => setEdit({ ...edit, codes: e.target.value.split("\n") })} />
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={edit.inStock} onChange={e => setEdit({ ...edit, inStock: e.target.checked })} /> In Stock
+                  </label>
+                  <div className="flex gap-2">
+                    <button className={btnPrimary + " flex-1"} onClick={save}>Save</button>
+                    <button className={btnGhost} onClick={() => setEdit(null)}>Cancel</button>
+                  </div>
+                </div>
+              )}
+              {db.products.map(p => (
+                <div key={p.id} className={card + " flex items-center justify-between"}>
+                  <div>
+                    <b className="text-sm">{p.name}</b>
+                    <p className="text-xs text-slate-400">{p.codes.length} codes left · {p.inStock ? "Active" : "Hidden"}</p>
+                  </div>
+                  <button className={btnGhost} onClick={() => setEdit(p)}>Edit</button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {tab === "Expiring" && (
+            <div className="space-y-3">
+              {soon.map(o => (
+                <div key={o.id} className={card + " space-y-2"}>
+                  <b>{o.name}</b>
+                  <p className="text-xs text-amber-300">{o.phone} · Expires in {left(o)} day(s)</p>
+                  <a className={btnPrimary + " inline-block text-xs"} target="_blank" rel="noopener" href={waLink("213" + o.phone.slice(1), `Hello from Flombo Store! Your ${o.name} subscription expires in ${left(o)} day(s). Reply to renew.`)}>
+                    Remind on WhatsApp
+                  </a>
+                </div>
+              ))}
+              {!soon.length && <p className="text-center text-sm text-slate-400 py-6">No subscriptions expiring soon.</p>}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function App() {
+      const [db, setDB] = useDB();
+      const [view, setView] = useState("Store");
+      const [msg, setMsg] = useState("");
+      const toast = (m: string) => { setMsg(m); setTimeout(() => setMsg(""), 3500); };
+
+      const navItems = [
+        { id: "Store", label: "Store", icon: "🛍️" },
+        { id: "Track", label: "My Orders", icon: "📦" },
+        { id: "Admin", label: "Admin", icon: "⚙️" }
+      ];
+
+      return (
+        <div className="min-h-screen bg-slate-950 text-slate-100">
+          {/* Top App Header */}
+          <header className="sticky top-0 z-30 glass border-b border-slate-800/80 px-4 py-3">
+            <div className="mx-auto flex max-w-5xl items-center justify-between">
+              <div className="flex items-center gap-2.5" onClick={() => setView("Store")}>
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 font-black text-white shadow-md shadow-indigo-500/30">
+                  F
+                </div>
+                <div>
+                  <span className="text-base font-black tracking-tight text-white block leading-none">Flombo Store</span>
+                  <span className="text-[10px] font-medium text-emerald-400">● Online · Instant Delivery</span>
+                </div>
+              </div>
+              <a
+                target="_blank"
+                rel="noopener"
+                href={waLink(WA, "Hello Flombo Store, I need support.")}
+                className="flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1.5 text-xs font-bold text-emerald-400 active:scale-95"
+              >
+                <span>💬</span> Support
+              </a>
+            </div>
+          </header>
+
+          {/* Main Content */}
+          <main className="mx-auto max-w-5xl p-4">
+            {view === "Store" && <Storefront db={db} setDB={setDB} toast={toast} />}
+            {view === "Track" && <Track db={db} toast={toast} />}
+            {view === "Admin" && <Admin db={db} setDB={setDB} toast={toast} />}
+          </main>
+
+          {/* iOS Style Bottom Tab Bar */}
+          <nav
+            className="fixed bottom-0 inset-x-0 z-40 glass border-t border-slate-800/80 px-6 pt-2"
+            style={{ paddingBottom: "calc(8px + env(safe-area-inset-bottom, 0px))" }}
+          >
+            <div className="mx-auto flex max-w-md items-center justify-around">
+              {navItems.map(item => {
+                const active = view === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setView(item.id)}
+                    className={"flex flex-col items-center gap-1 px-4 py-1 rounded-2xl transition " + (active ? "text-indigo-400" : "text-slate-400 hover:text-slate-200")}
+                  >
+                    <span className={"text-xl transition-transform " + (active ? "scale-110" : "")}>{item.icon}</span>
+                    <span className="text-[11px] font-bold">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+
+          {/* Toast Notification */}
+          {msg && (
+            <div role="status" className="fixed inset-x-4 top-16 z-50 mx-auto max-w-xs rounded-2xl bg-white px-4 py-3 text-center text-xs font-bold text-slate-950 shadow-2xl">
+              {msg}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+  <script>
+    eval(Babel.transform(document.getElementById("src").textContent, {
+      presets: ["react", ["typescript", { isTSX: true, allExtensions: true }]]
+    }).code);
+  </script>
+</body>
+</html>
