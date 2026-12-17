@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flombo Store</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080c14;color:#f8fafc;font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:14px 14px 82px}
+.hid{display:none!important}.w{max-width:960px;margin:0 auto}
+.c{background:#0f172a;border:1px solid #1e293b;border-radius:15px;padding:14px;margin-bottom:12px}
+.r{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.ico{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;flex-shrink:0}
+.sn{background:#fde047;color:#111}.sp{background:#22c55e;color:#052e16}.in{background:#ec4899;color:#fff}.ap{background:#6366f1;color:#fff}
+button,input,select{background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px;font-family:inherit}
+button{cursor:pointer}input,select{width:100%;background:#090e1a}
+.pri{background:#4f46e5;border-color:#4f46e5}.ok{background:#059669;border-color:#059669}.act{background:#fff;color:#080c14;border-color:#fff}
+.usd{color:#34d399;font-size:12px;font-weight:700}.mut{color:#94a3b8;font-size:12px}
+.pay{background:#090e1a;border:1px solid #334155;border-radius:10px;padding:10px;margin:8px 0;font-weight:800;color:#fde68a;word-break:break-all}
+.sup{text-decoration:none;background:rgba(16,185,129,.16);color:#6ee7b7;border:1px solid rgba(16,185,129,.35);padding:8px 12px;border-radius:10px;font-weight:700;font-size:13px}
+.bbar{position:fixed;left:0;right:0;bottom:0;background:#0a0f1c;border-top:1px solid #1e293b;display:grid;grid-template-columns:1fr 1fr 1fr;padding:6px 10px;z-index:20}
+.bbtn{background:transparent;border:0;color:#94a3b8;font-size:12px;padding:6px}
+.bbtn.act{color:#a5b4fc;background:rgba(79,70,229,.16)}
+.lbox{background:#090e1a;border:1px solid #1e293b;border-radius:12px;padding:10px;margin:10px 0}
+.pbar{width:100%;height:8px;background:#1e293b;border-radius:99px;overflow:hidden;margin-top:6px}
+.pfill{height:100%;background:#22c55e;transition:width .25s ease}
+.free-tag{color:#34d399;background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.35);padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800}
+.warn-tag{color:#fde68a;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.35);padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="w">
+  <header class="c r">
+    <div id="brand" style="cursor:pointer;user-select:none"><b>Flombo Store</b><div class="mut" style="font-size:11px">Subscriptions &amp; Gift Cards</div></div>
+    <div class="r">
+      <button id="ts" type="button" class="act">Store</button>
+      <button id="to" type="button">Orders (<span id="oc">0</span>)</button>
+      <button id="ta" type="button" class="hid">Admin</button>
+    </div>
+    <a id="sup" class="sup" href="https://wa.me/213698867215" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+  </header>
+
+  <section id="vs">
+    <div class="c">
+      <input id="q" type="search" placeholder="Search Snapchat+, Spotify, Insta+, Apple..." oninput="draw()">
+      <div class="r" style="margin-top:10px">
+        <button id="fALL" type="button" class="act" onclick="cat('ALL')">All</button>
+        <button id="fSub" type="button" onclick="cat('Sub')">Subscriptions</button>
+        <button id="fGC" type="button" onclick="cat('GC')">Gift Cards</button>
+      </div>
+    </div>
+
+    <div id="g" class="g">
+      <div class="c" data-cat="Sub" data-name="snapchat+">
+        <div class="r">
+          <div><b style="font-size:16px">Snapchat+</b><div class="mut" style="margin-top:6px">1m: 750 DA ($2.99) · 12m: 2,700 DA ($11)</div></div>
+          <div class="r" style="gap:8px"><div class="ico sn">SN+</div><div style="text-align:right;font-weight:800"><div>750 DA</div><div class="usd">$2.99</div></div></div>
+        </div>
+        <div class="r" style="margin-top:12px;padding-top:10px;border-top:1px solid #1e293b"><span class="mut">1 Month</span><button type="button" class="pri" onclick="ord('snap')">Order Now</button></div>
+      </div>
+
+      <div class="c" data-cat="Sub" data-name="spotify premium">
+        <div class="r">
+          <div><b style="font-size:16px">Spotify Premium</b><div class="mut" style="margin-top:6px">1m: 650 DA ($2.66) · 12m: 2,500 DA ($10)</div></div>
+          <div class="r" style="gap:8px"><div class="ico sp">SPOT</div><div style="text-align:right;font-weight:800"><div>650 DA</div><div class="usd">$2.66</div></div></div>
+        </div>
+        <div class="r" style="margin-top:12px;padding-top:10px;border-top:1px solid #1e293b"><span class="mut">1 Month</span><button type="button" class="pri" onclick="ord('spot')">Order Now</button></div>
+      </div>
+
+      <div class="c" data-cat="Sub" data-name="insta+">
+        <div class="r">
+          <div><b style="font-size:16px">Insta+</b><div class="mut" style="margin-top:6px">1m: 700 DA ($2.89) · 12m: 2,600 DA ($10.5)</div></div>
+          <div class="r" style="gap:8px"><div class="ico in">IG+</div><div style="text-align:right;font-weight:800"><div>700 DA</div><div class="usd">$2.89</div></div></div>
+        </div>
+        <div class="r" style="margin-top:12px;padding-top:10px;border-top:1px solid #1e293b"><span class="mut">1 Month</span><button type="button" class="pri" onclick="ord('insta')">Order Now</button></div>
+      </div>
+
+      <div class="c" data-cat="GC" data-name="apple gift card">
+        <div class="r">
+          <div><b style="font-size:16px">Apple Gift Card</b><div class="mut" style="margin-top:6px">United States · $10 Gift Card</div></div>
+          <div class="r" style="gap:8px"><div class="ico ap">APL</div><div style="text-align:right;font-weight:800"><div>2,600 DA</div><div class="usd">$10</div></div></div>
+        </div>
+        <div class="r" style="margin-top:12px;padding-top:10px;border-top:1px solid #1e293b"><span class="mut">Gift Card</span><button type="button" class="pri" onclick="ord('apple')">Order Now</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vo" class="c hid">
+    <div class="r" style="margin-bottom:10px"><b>My Orders</b><button type="button" id="clrBtn">Clear</button></div>
+    <div id="ol"></div>
+  </section>
+
+  <section id="va" class="c hid">
+    <div id="al">
+      <b style="display:block;margin-bottom:8px">Admin Passcode</b>
+      <input id="pw" type="password" placeholder="Passcode" style="margin-bottom:8px">
+      <button type="button" class="pri" id="ulBtn">Unlock</button>
+    </div>
+    <div id="ap" class="hid">
+      <div class="r" style="margin-bottom:10px">
+        <b>Admin Panel</b>
+        <div class="r"><button type="button" class="ok" id="cpHtmlBtn">Copy HTML</button><button type="button" id="hideAdmBtn">Hide</button></div>
+      </div>
+
+      <div class="c">
+        <b style="display:block;margin-bottom:6px">6-Order Loyalty &amp; Payment Confirmation</b>
+        <div id="admLoyaltyInfo" class="mut" style="margin-bottom:10px"></div>
+        <div class="r" style="margin-bottom:10px">
+          <button type="button" class="ok" id="
