@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flombo Store | Subscriptions &amp; Gift Cards</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0d17;color:#eef0f8;font:15px/1.45 -apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:720px;margin:auto;padding:14px}
+.hide{display:none!important}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.logo{font-size:22px;font-weight:800;color:#a78bfa;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.card{background:#151829;border:1px solid #272b45;border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:18px;margin-bottom:8px}
+h3{font-size:15px;margin:4px 0}
+input,select{width:100%;background:#0e1020;color:#fff;border:1px solid #333857;border-radius:10px;padding:11px;font-size:16px;margin:5px 0}
+button{background:#7c3aed;color:#fff;border:0;border-radius:10px;padding:10px 13px;font-size:14px;font-weight:600;cursor:pointer;margin:4px 4px 0 0}
+button.alt{background:#2a2f4d}
+button.on{background:#a78bfa;color:#14102a}
+button.wa{background:#15803d}
+nav{display:flex;margin-bottom:12px}
+nav button{flex:1;padding:10px 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));grid-gap:12px}
+.grid .card{margin:0}
+.muted{color:#9aa0bd;font-size:13px}
+.price{font-size:18px;font-weight:800;margin:6px 0}
+.bar{height:10px;background:#272b45;border-radius:9px;overflow:hidden;margin:7px 0}
+.bar div{height:100%;background:#22c55e}
+.row{border-top:1px solid #272b45;padding:10px 0;word-break:break-word}
+img.prev{display:block;max-width:100%;max-height:220px;margin:8px 0;border-radius:10px}
+#msg{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));background:#fff;color:#111;border-radius:10px;padding:12px;text-align:center;z-index:9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" id="logo">Flombo Store</div>
+    <button class="alt hide" id="out" data-a="signout">Switch / Sign out</button>
+  </header>
+
+  <section id="gate" class="card">
+    <h2>Open your account</h2>
+    <p class="muted">Enter your Gmail address to create or open your store account. No password is needed. Never type your Gmail password here.</p>
+    <input id="email" type="email" placeholder="yourname@gmail.com" autocapitalize="off" autocomplete="email">
+    <input id="name" placeholder="Display name (optional)" maxlength="30">
+    <button data-a="login">Continue</button>
+    <div id="saved"></div>
+  </section>
+
+  <div id="app" class="hide">
+    <p class="muted" id="who"></p>
+    <nav id="nav"></nav>
+
+    <section id="store">
+      <input id="search" type="search" placeholder="Search products">
+      <div id="cats"></div>
+      <div id="checkout" class="card hide" style="margin-top:12px">
+        <h2 id="coTitle"></h2>
+        <div id="coOpts"></div>
+        <input id="promo" placeholder="Promo code" autocapitalize="off">
+        <button class="alt" data-a="promo">Apply</button>
+        <div class="price" id="total"></div>
+        <p class="muted" id="freeNote"></p>
+        <select id="pay">
+          <option value="RedotPay">RedotPay</option>
+          <option value="BaridiMob">BaridiMob</option>
+          <option value="Wallet">Wallet Pay</option>
+        </select>
+        <p id="payInfo"></p>
+        <div id="coShot">
+          <p class="muted">Payment screenshot</p>
+          <input type="file" accept="image/*" id="file1">
+          <img class="prev hide" id="img1" alt="Screenshot preview">
+        </div>
+        <button class="wa" data-a="send">Send Order on WhatsApp</button>
+        <button class="alt" data-a="close">Close</button>
+      </div>
+      <div class="grid" id="products" style="margin-top:12px"></div>
+    </section>
+
+    <section id="wallet" class="hide">
+      <div class="card">
+        <h2>Flombo Wallet</h2>
+        <div class="price" id="bal"></div>
+        <input id="code" placeholder="Enter top-up code" autocapitalize="off" autocorrect="off">
+        <button data-a="redeem">Redeem</button>
+      </div>
+      <div class="card">
+        <h2>Payment screenshot</h2>
+        <input type="file" accept="image/*" id="file2">
+        <img class="prev hide" id="img2" alt="Screenshot preview">
+        <p class="muted">WhatsApp opens with a message. Attach the screenshot in the chat yourself.</p>
+        <button class="alt" data-a="clearShot">Clear</button>
+        <button class="wa" data-a="sendShot">Send on WhatsApp</button>
+      </div>
+    </section>
+
+    <section id="orders" class="hide"></section>
+    <section id="admin" class="hide"></section>
+  </div>
+</div>
+<div id="msg" class="hide"></div>
+
+<script>
+(function () {
+  'use strict';
+  var SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  var BAKED = /*CFG*/null/*END*/;
+  var KEY = 'flombo_v2';
+  var SEEDS = ['Banshsubsvshshsv', 'Bsbssjsuaijnsjsjsb', 'Hshsushbshu6hsb', '2jebsushvscjsibsj'];
+  var SUBS = ['Snapchat+', 'Spotify Premium', 'Insta+'];
+  var CARDS = [
+    { n: 'United States $10', da: 2750, usd: 11 },
+    { n: 'United States $25', da: 6750, usd: 27 },
+    { n: 'France €10', da: 3100, usd: 12.5 },
+    { n: 'UAE 50 AED', da: 3750, usd: 15 }
+  ];
+  var mem = null;
+  var view = 'store', cat = 'All', sel = null, disc = false, isAdmin = false;
+  var taps = 0, tapTimer, holdTimer, msgTimer;
+
+  function defaults() {
+    return {
+      users: {}, session: '', codes: {}, orders: [], seq: 1,
+      cfg: BAKED || {
+        uid: 'UID: 1641881148 (USDT)',
+        rip: 'RIP: 00799999000000000000 — Flombo Store',
+        wa: '0698867215',
+        rate: 250,
+        prices: {
+          'Snapchat+': { da1: 750, usd1: 2.99, da12: 2700, usd12: 11 },
+          'Spotify Premium': { da1: 650, usd1: 2.66, da12: 2500, usd12: 10 },
+          'Insta+': { da1: 700, usd1: 2.89, da12: 2600, usd12: 10.5 }
+        }
+      }
+    };
+  }
+
+  function load() {
+    var d = null, i;
+    try { d = JSON.parse(window.localStorage.getItem(KEY)); } catch (e) {}
+    d = d || mem || defaults();
+    for (i = 0; i < SEEDS.length; i++) {
+      if (!d.codes[SEEDS[i]]) { d.codes[SEEDS[i]] = { v: 10, used: false, seed: true }; }
+    }
+    return d;
+  }
+  var db = load();
+
+  function save() {
+    mem = db;
+    try { window.localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function show(id, on) { $(id).classList[on ? 'remove' : 'add']('hide'); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; });
+  }
+  function toast(t) {
+    $('msg').textContent = t;
+    show('msg', true);
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(function () { show('msg', false); }, 2800);
+  }
+  function me() { return db.users[db.session]; }
+  function money(p) { return Math.round(p.da) + ' DA / $' + p.usd.toFixed(2); }
+  function btn(a, v, label, cls) {
+    return '<button class="' + (cls || '') + '" data-a="' + a + '" data-v="' + esc(v) + '">' + label + '</button>';
+  }
+  function cycleBar(n) {
+    return '<p class="muted">Loyalty cycle: ' + n + '/6</p><div class="bar"><div style="width:' + (n / 6 * 100) + '%"></div></div>';
+  }
+  function wa(text) {
+    var n = db.cfg.wa.replace(/\D/g, '');
+    if (n.charAt(0) === '0') { n = '213' + n.slice(1); }
+    window.location.href = 'https://wa.me/' + n + '?text=' + encodeURIComponent(text);
+  }
+
+  function render() {
+    var u = me(), h = '', k;
+    show('gate', !u);
+    show('app', !!u);
+    show('out', !!u);
+    if (!u) {
+      for (k in db.users) {
+        if (db.users.hasOwnProperty(k)) { h += btn('switch', k, esc(k), 'alt'); }
+      }
+      $('saved').innerHTML = h;
+      return;
+    }
+    $('who').textContent = 'Signed in: ' + (u.name ? u.name + ' · ' : '') + db.session;
+    var tabs = ['store', 'wallet', 'orders', 'admin'];
+    for (var i = 0; i < tabs.length; i++) {
+      var t = tabs[i];
+      h += btn('tab', t, t.charAt(0).toUpperCase() + t.slice(1), view === t ? 'on' : 'alt');
+      show(t, view === t);
+    }
+    $('nav').innerHTML = h;
+    $('bal').textContent = '$' + (u.cents / 100).toFixed(2) + ' · ' + Math.round(u.cents / 100 * db.cfg.rate) + ' DA';
+    renderStore();
+    renderOrders();
+    renderAdmin();
+    if (sel) { renderTotal(); }
+  }
+
+  function renderStore() {
+    var q = $('search').value.toLowerCase(), h = '', i;
+    var cats = ['All', 'Subscriptions', 'Gift Cards'];
+    for (i = 0; i < cats.length; i++) {
+      h += btn('cat', cats[i], cats[i], cat === cats[i] ? 'on' : 'alt');
+    }
+    $('cats').innerHTML = h;
+    h = '';
+    var list = SUBS.concat(['Apple Gift Card']);
+    for (i = 0; i < list.length; i++) {
+      var name = list[i], gift = name === 'Apple Gift Card';
+      var type = gift ? 'Gift Cards' : 'Subscriptions';
+      if ((cat !== 'All' && cat !== type) || name.toLowerCase().indexOf(q) < 0) { continue; }
+      var p = db.cfg.prices[name];
+      h += '<div class="card"><h3>' + name + '</h3><p class="muted">' + (gift ? 'US, France, UAE' : '1 month or 12 months') +
+        '</p><div class="price">From ' + money(gift ? CARDS[0] : { da: p.da1, usd: p.usd1 }) + '</div>' +
+        btn('order', name, 'Order Now') + '</div>';
+    }
+    $('products').innerHTML = h || '<p class="muted">No products found.</p>';
+  }
+
+  function openCheckout(name) {
+    var h = '<select id="opt">', i;
+    sel = name;
+    disc = false;
+    $('promo').value = '';
+    if (name === 'Apple Gift Card') {
+      for (i = 0; i < CARDS.length; i++) { h += '<option value="' + i + '">' + CARDS[i].n + '</option>'; }
+    } else {
+      h += '<option value="1">1 month</option><option value="12">12 months</option>';
+    }
+    $('coOpts').innerHTML = h + '</select>';
+    $('coTitle').textContent = 'Checkout: ' + name;
+    clearShot(1);
+    show('checkout', true);
+    renderTotal();
+    $('checkout').scrollIntoView();
+  }
+
+  function current() {
+    var v = $('opt').value, p, label;
+    if (sel === 'Apple Gift Card') {
+      p = { da: CARDS[v].da, usd: CARDS[v].usd };
+      label = CARDS[v].n;
+    } else {
+      var c = db.cfg.prices[sel];
+      p = v === '1' ? { da: c.da1, usd: c.usd1 } : { da: c.da12, usd: c.usd12 };
+      label = v === '1' ? '1 month' : '12 months';
+    }
+    var f = disc ? 0.93 : 1;
+    return { da: Math.round(p.da * f), usd: Math.round(p.usd * f * 100) / 100, label: label };
+  }
+
+  function renderTotal() {
+    var p = current(), m = $('pay').value;
+    $('total').textContent = money(p);
+    $('payInfo').textContent = m === 'RedotPay' ? db.cfg.uid : m === 'BaridiMob' ? db.cfg.rip : 'Paid from your wallet balance.';
+    $('freeNote').textContent = me().cycle === 5 ? 'This can be your free 6th order once the admin approves it. Any wallet payment is then refunded.' : '';
+    show('coShot', m === 'Wallet');
+  }
+
+  function sendOrder() {
+    var u = me(), p = current(), m = $('pay').value;
+    var cents = Math.round(p.usd * 100);
+    if (m === 'Wallet') {
+      if (u.cents < cents) { toast('Not enough wallet balance'); return; }
+      u.cents -= cents;
+    }
+    var o = { id: db.seq++, email: db.session, item: sel + ' (' + p.label + ')', da: p.da, usd: p.usd, pay: m, status: 'Pending', free: false };
+    db.orders.push(o);
+    save();
+    var text = 'Flombo Store order #' + o.id + '\nGmail: ' + o.email + '\nName: ' + (u.name || '-') +
+      '\nItem: ' + o.item + '\nTotal: ' + money(p) + '\nPayment: ' + m + (disc ? '\nDiscount applied' : '') +
+      (m === 'Wallet' && $('file1').value ? '\nScreenshot: I will attach it in this chat' : '');
+    sel = null;
+    show('checkout', false);
+    render();
+    wa(text);
+  }
+
+  function renderOrders() {
+    var h = '<div class="card"><h2>Your orders</h2>' + cycleBar(me().cycle), n = 0;
+    for (var i = db.orders.length - 1; i >= 0; i--) {
+      var o = db.orders[i];
+      if (o.email !== db.session) { continue; }
+      n++;
+      h += '<div class="row">#' + o.id + ' ' + esc(o.item) + '<br><span class="muted">' + money(o) + ' · ' + o.pay + ' · ' + o.status + (o.free ? ' · FREE' : '') + '</span></div>';
+    }
+    $('orders').innerHTML = h + (n ? '' : '<p class="muted">No orders yet.</p>') + '</div>';
+  }
+
+  function field(id, label, value) {
+    return '<label class="muted">' + label + '<input id="' + id + '" value="' + esc(value) + '"></label>';
+  }
+
+  function renderAdmin() {
+    var h, i, k;
+    if (!isAdmin) {
+      $('admin').innerHTML = '<div class="card"><h2>Admin</h2><input id="pass" type="password" placeholder="Passcode">' + btn('unlock', '', 'Unlock') + '</div>';
+      return;
+    }
+    h = '<div class="card"><h2>Wallet codes</h2>' + btn('gen', 5, 'Generate $5') + btn('gen', 10, 'Generate $10') + btn('clearUsed', '', 'Clear used', 'alt');
+    for (k in db.codes) {
+      var c = db.codes[k];
+      if (!db.codes.hasOwnProperty(k) || c.seed || c.hidden) { continue; }
+      h += '<div class="row">' + k + ' · $' + c.v + ' · ' + (c.used ? 'Used' : 'Available') + ' ' + btn('copy', k, 'Copy', 'alt') + '</div>';
+    }
+    h += '</div><div class="card"><h2>Pending orders</h2>';
+    var n = 0;
+    for (i = 0; i < db.orders.length; i++) {
+      var o = db.orders[i];
+      if (o.status !== 'Pending') { continue; }
+      n++;
+      var cyc = db.users[o.email].cycle;
+      h += '<div class="row">#' + o.id + ' ' + esc(o.item) + '<br><span class="muted">' + esc(o.email) + ' · ' + money(o) + ' · ' + o.pay + (o.free ? ' · FREE' : '') + '</span>' + cycleBar(cyc) +
+        btn('confirm', o.id, 'Confirm &amp; Hide') + (cyc === 5 ? btn('free', o.id, 'Approve 6th Order FREE', 'wa') : '') +
+        btn('reset', o.email, 'Reset Cycle (0/6)', 'alt') + '</div>';
+    }
+    h += (n ? '' : '<p class="muted">Queue is empty.</p>') + btn('reset', db.session, 'Reset my account cycle (0/6)', 'alt') + '</div>';
+    h += '<div class="card"><h2>Settings</h2>' + field('s_uid', 'RedotPay UID', db.cfg.uid) + field('s_rip', 'BaridiMob RIP', db.cfg.rip) +
+      field('s_wa', 'WhatsApp number', db.cfg.wa) + field('s_rate', 'DA per $1 (wallet display)', db.cfg.rate);
+    var keys = ['da1', 'usd1', 'da12', 'usd12'], labels = ['1m DA', '1m USD', '12m DA', '12m USD'];
+    for (i = 0; i < SUBS.length; i++) {
+      h += '<h3>' + SUBS[i] + '</h3>';
+      for (k = 0; k < 4; k++) { h += field('p' + i + keys[k], labels[k], db.cfg.prices[SUBS[i]][keys[k]]); }
+    }
+    $('admin').innerHTML = h + btn('saveCfg', '', 'Save settings') + btn('html', '', 'Copy HTML', 'alt') + btn('lock', '', 'Lock', 'alt') + '</div>';
+  }
+
+  function copy(text) {
+    var t = document.createElement('textarea'), ok = false;
+    t.value = text;
+    document.body.appendChild(t);
+    t.select();
+    t.setSelectionRange(0, text.length);
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(t);
+    toast(ok ? 'Copied' : 'Copy was blocked by the browser');
+  }
+
+  function newCode(v) {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = 'FL', i, r;
+    var rnd = window.crypto && window.crypto.getRandomValues ? window.crypto.getRandomValues(new Uint8Array(12)) : null;
+    for (i = 0; i < 12; i++) {
+      r = rnd ? rnd[i] : Math.floor(Math.random() * 256);
+      s += chars.charAt(r % chars.length);
+    }
+    db.codes[s] = { v: v, used: false };
+  }
+
+  function redeem() {
+    var input = $('code').value.trim().toLowerCase(), k;
+    for (k in db.codes) {
+      if (db.codes.hasOwnProperty(k) && k.toLowerCase() === input) {
+        var c = db.codes[k];
+        if (c.used) { toast('This code was already used'); return; }
+        c.used = true;
+        me().cents += c.v * 100;
+        $('code').value = '';
+        save();
+        render();
+        toast('$' + c.v + ' added to your wallet');
+        return;
+      }
+    }
+    toast('Invalid code');
+  }
+
+  function clearShot(n) {
+    $('file' + n).value = '';
+    $('img' + n).removeAttribute('src');
+    show('img' + n, false);
+  }
+  function preview(n) {
+    $('file' + n).onchange = function () {
+      var file = this.files && this.files[0];
+      if (!file || file.type.indexOf('image/') !== 0) { clearShot(n); return; }
+      var r = new FileReader();
+      r.onload = function () {
+        $('img' + n).src = r.result;
+        show('img' + n, true);
+      };
+      r.readAsDataURL(file);
+    };
+  }
+
+  function login(email) {
+    if (!db.users[email]) { db.users[email] = { name: '', cents: 0, cycle: 0 }; }
+    db.session = email;
+    view = 'store';
+  }
+
+  function findOrder(id) {
+    for (var i = 0; i < db.orders.length; i++) {
+      if (String(db.orders[i].id) === id) { return db.orders[i]; }
+    }
+  }
+
+  var actions = {
+    login: function () {
+      var email = $('email').value.trim().toLowerCase();
+      if (!/^[a-z0-9._+-]+@gmail\.com$/.test(email)) { toast('Enter a valid @gmail.com address'); return; }
+      login(email);
+      var name = $('name').value.trim();
+      if (name) { me().name = name; }
+      $('email').value = '';
+      $('name').value = '';
+    },
+    'switch': function (v) { login(v); },
+    signout: function () {
+      db.session = '';
+      sel = null;
+      isAdmin = false;
+      show('checkout', false);
+      clearShot(1);
+      clearShot(2);
+      $('code').value = '';
+    },
+    tab: function (v) { view = v; },
+    cat: function (v) { cat = v; },
+    order: function (v) { openCheckout(v); },
+    close: function () { sel = null; show('checkout', false); },
+    promo: function () {
+      disc = $('promo').value.trim().toLowerCase() === 'ladiff23';
+      toast(disc ? '7% discount applied' : 'Invalid promo code');
+    },
+    send: sendOrder,
+    redeem: redeem,
+    clearShot: function () { clearShot(2); },
+    sendShot: function () {
+      if (!$('file2').value) { toast('Choose a screenshot first'); return; }
+      wa('Flombo Store payment screenshot\nGmail: ' + db.session + '\nI will attach the image in this chat.');
+    },
+    unlock: function () {
+      if ($('pass').value === 'Aami1ne') { isAdmin = true; } else { toast('Wrong passcode'); }
+    },
+    lock: function () { isAdmin = false; },
+    gen: function (v) { newCode(Number(v)); },
+    clearUsed: function () {
+      for (var k in db.codes) {
+        if (db.codes.hasOwnProperty(k) && db.codes[k].used) { db.codes[k].hidden = true; }
+      }
+    },
+    copy: function (v) { copy(v); },
+    confirm: function (v) {
+      var o = findOrder(v), u = db.users[o.email];
+      o.status = 'Confirmed';
+      u.cycle = o.free ? 0 : Math.min(5, u.cycle + 1);
+    },
+    free: function (v) {
+      var o = findOrder(v), u = db.users[o.email];
+      if (u.cycle !== 5) { return; }
+      if (o.pay === 'Wallet') { u.cents += Math.round(o.usd * 100); }
+      o.free = true;
+      o.da = 0;
+      o.usd = 0;
+      u.cycle = 6;
+    },
+    reset: function (v) { db.users[v].cycle = 0; },
+    saveCfg: function () {
+      var keys = ['da1', 'usd1', 'da12', 'usd12'], prices = {}, i, j, x;
+      var rate = Number($('s_rate').value);
+      if (!(rate > 0)) { toast('Invalid exchange rate'); return; }
+      for (i = 0; i < SUBS.length; i++) {
+        prices[SUBS[i]] = {};
+        for (j = 0; j < 4; j++) {
+          x = Number($('p' + i + keys[j]).value);
+          if (!(x > 0)) { toast('All prices must be positive numbers'); return; }
+          prices[SUBS[i]][keys[j]] = x;
+        }
+      }
+      db.cfg = { uid: $('s_uid').value, rip: $('s_rip').value, wa: $('s_wa').value, rate: rate, prices: prices };
+      toast('Settings saved');
+    },
+    html: function () {
+      var json = JSON.stringify(db.cfg).replace(/</g, '\\u003c');
+      copy(SRC.replace(/\/\*CFG\*\/[\s\S]*?\/\*END\*\//, function () { return '/*CFG*/' + json + '/*END*/'; }));
+    }
+  };
+
+  document.addEventListener('click', function (e) {
+    var el = e.target;
+    while (el && el !== document.body && !el.getAttribute('data-a')) { el = el.parentNode; }
+    if (!el || el === document.body) { return; }
+    var a = el.getAttribute('data-a');
+    db = load();
+    actions[a](el.getAttribute('data-v'));
+    save();
+    if (a !== 'copy' && a !== 'html' && a !== 'send') { render(); }
+  });
+
+  $('search').oninput = renderStore;
+  $('pay').onchange = renderTotal;
+  $('coOpts').onchange = renderTotal;
+  preview(1);
+  preview(2);
+
+  function openAdmin() {
+    if (me()) { view = 'admin'; render(); }
+  }
+  function cancelHold() { clearTimeout(holdTimer); }
+  $('logo').onclick = function () {
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(function () { taps = 0; }, 1500);
+    if (++taps >= 5) { taps = 0; openAdmin(); }
+  };
+  $('logo').ontouchstart = $('logo').onmousedown = function () {
+    cancelHold();
+    holdTimer = setTimeout(openAdmin, 800);
+  };
+  $('logo').ontouchend = $('logo').ontouchmove = $('logo').onmouseup = $('logo').onmouseleave = cancelHold;
+
+  render();
+})();
+</script>
+</body>
+</html>
