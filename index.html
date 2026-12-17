@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Flombo Store — Subscriptions &amp; Gift Cards</title>
+  <meta name="theme-color" content="#080c14" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-main: #080c14;
+      --bg-card: #0f172a;
+      --bg-soft: #111827;
+      --bg-input: #090e1a;
+      --border: #1e293b;
+      --border-soft: rgba(148, 163, 184, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --success: #059669;
+      --success-hover: #047857;
+      --danger-bg: rgba(244, 63, 94, 0.16);
+      --danger-border: rgba(244, 63, 94, 0.36);
+      --danger-text: #fda4af;
+      --gold: #fde68a;
+      --emerald: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #131c31 0%, var(--bg-main) 55%, #060911 100%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 88px;
+      line-height: 1.45;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(10, 15, 28, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .header-row {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-soft);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .count-pill {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .support-link {
+      text-decoration: none;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Main Content & Cards */
+    main {
+      padding-top: 18px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(20, 29, 49, 0.95) 0%, rgba(12, 18, 32, 0.98) 100%);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-title {
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .hero-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      border: 1px solid #334155;
+      background: #131c31;
+      color: #e2e8f0;
+      padding: 7px 13px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: #ffffff;
+      color: #080c14;
+      border-color: #ffffff;
+    }
+
+    /* Search Input */
+    .search-box {
+      position: relative;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      font-size: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 42px;
+      padding-left: 38px !important;
+      padding-right: 36px !important;
+      border-radius: 12px !important;
+      font-size: 14px !important;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: none;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Product Cards Grid */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .prod-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .prod-cat {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      background: #1e293b;
+      color: #a5b4fc;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .prod-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .price-panel {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      padding: 8px 10px;
+      border-radius: 14px;
+      flex-shrink: 0;
+    }
+
+    .app-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #111827;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .app-icon img,
+    .app-icon svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .price-da {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      text-align: right;
+    }
+
+    .price-usd {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--emerald);
+      text-align: right;
+    }
+
+    .dur-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .dur-btn {
+      border: 1px solid #334155;
+      background: var(--bg-soft);
+      color: #cbd5e1;
+      padding: 6px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .dur-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .gc-selectors {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid #334155;
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .prod-foot {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .prod-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      background: var(--accent);
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-green {
+      background: var(--success);
+    }
+
+    .btn-green:hover {
+      background: var(--success-hover);
+    }
+
+    .btn-gray {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+    }
+
+    .btn-red {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* Helpers & Forms */
+    .flex-between {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .flex-gap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .admin-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .admin-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Checkout Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.84);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      max-width: 440px;
+      width: 100%;
+    }
+
+    .pay-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .pay-tab {
+      padding: 10px;
+      border-radius: 11px;
+      border: 1px solid #334155;
+      background: var(--bg-soft);
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pay-tab.active {
+      border-color: var(--accent);
+      background: rgba(79, 70, 229, 0.24);
+      color: #ffffff;
+    }
+
+    .pay-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+
+    .pay-value {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--bg-input);
+      border: 1px solid #334155;
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 800;
+      word-break: break-all;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      background: rgba(10, 15, 28, 0.96);
+      border-top: 1px solid var(--border-soft);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .bottom-btn.active {
+      color: #a5b4fc;
+      background: rgba(79, 70, 229, 0.16);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-row">
+      <div
+        id="brand-trigger"
+        class="brand"
+        onclick="onBrandTap()"
+        ontouchstart="onBrandPressStart()"
+        ontouchend="onBrandPressEnd()"
+        onmousedown="onBrandPressStart()"
+        onmouseup="onBrandPressEnd()"
+      >
+        <div class="brand-badge">F</div>
+        <div>
+          <div class="brand-name">Flombo Store</div>
+          <div class="brand-tag">Subscriptions &amp; Gift Cards</div>
+        </div>
+      </div>
+
+      <nav class="nav-group">
+        <button id="tab-store" type="button" class="nav-btn active" onclick="showSection('store')">Store</button>
+        <button id="tab-orders" type="button" class="nav-btn" onclick="showSection('orders')">
+          My Orders <span id="orders-count-top" class="count-pill">0</span>
+        </button>
+        <button id="tab-admin" type="button" class="nav-btn hidden" onclick="showSection('admin')">Admin</button>
+      </nav>
+
+      <a
+        id="support-wa-link"
+        class="support-link"
+        href="https://wa.me/213698867215"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        WhatsApp
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Storefront Section -->
+    <section id="section-store">
+      <div class="card">
+        <div class="hero-top">
+          <div>
+            <h2 class="hero-title">Flombo Store</h2>
+            <p class="hero-sub">Subscriptions (1m &amp; 12m) &amp; Apple Gift Cards · RedotPay UID &amp; BaridiMob</p>
+          </div>
+          <div class="filter-row">
+            <button id="filter-ALL" type="button" class="filter-btn active" onclick="setCategory('ALL')">All</button>
+            <button id="filter-Subscriptions" type="button" class="filter-btn" onclick="setCategory('Subscriptions')">Subscriptions</button>
+            <button id="filter-Gift Cards" type="button" class="filter-btn" onclick="setCategory('Gift Cards')">Gift Cards</button>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input
+            id="search-input"
+            type="search"
+            class="search-input"
+            placeholder="Search Snapchat+, Spotify, Insta+, Apple Gift Card..."
+            oninput="setSearch(this.value)"
+          />
+          <button
+            id="search-clear"
+            type="button"
+            class="search-clear hidden"
+            onclick="clearSearchInput()"
+            title="Clear search"
+          >
+            &times;
+          </button>
+        </div>
+      </div>
+
+      <div id="products-grid" class="products-grid"></div>
+    </section>
+
+    <!-- Orders Section -->
+    <section id="section-orders" class="hidden">
+      <div class="card flex-between">
+        <h2 style="font-size:18px;font-weight:800;">My Orders</h2>
+        <button type="button" class="btn btn-red" onclick="clearOrdersList()">Clear</button>
+      </div>
+      <div id="orders-container"></div>
+    </section>
+
+    <!-- Admin Section -->
+    <section id="section-admin" class="hidden">
+      <div id="admin-login-box" class="card" style="max-width:390px;margin:0 auto;text-align:center;">
+        <h2 style="font-size:17px;font-weight:800;margin-bottom:10px;">Admin Login</h2>
+        <form onsubmit="handleAdminLogin(event)">
+          <input
+            id="admin-pass-input"
+            type="password"
+            placeholder="Enter Admin Passcode"
+            required
+            style="margin-bottom:10px;"
+          />
+          <button type="submit" class="btn" style="width:100%;">Unlock</button>
+        </form>
+        <p id="admin-pass-error" class="hidden" style="color:#fda4af;font-size:12px;margin-top:8px;">
+          Wrong passcode
+        </p>
+      </div>
+
+      <div id="admin-dashboard" class="hidden">
+        <div class="card flex-between">
+          <div style="font-weight:800;">Admin Panel</div>
+          <div class="flex-gap">
+            <button type="button" class="btn btn-green" onclick="copyUpdatedHTML()">Copy HTML</button>
+            <button type="button" class="btn btn-gray" onclick="exportStoreJSON()">Export JSON</button>
+            <label class="btn btn-gray" style="cursor:pointer;">
+              Import JSON
+              <input type="file" accept="application/json" onchange="importStoreJSON(event)" class="hidden" />
+            </label>
+            <button type="button" class="btn btn-gray" onclick="hideAdminAccess()">Hide</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">Payment Details &amp; WhatsApp</h3>
+          <div class="form-grid">
+            <div>
+              <label class="field-label">RedotPay UID</label>
+              <input id="cfg-redot-input" type="text" placeholder="UID: 10000000 (USDT)" />
+            </div>
+            <div>
+              <label class="field-label">BaridiMob RIP</label>
+              <input id="cfg-baridi-input" type="text" placeholder="RIP: 00799999000000000000" />
+            </div>
+            <div>
+              <label class="field-label">WhatsApp Number</label>
+              <input id="cfg-wa-input" type="text" placeholder="0698867215" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-green" onclick="savePaymentConfig()">Save Payment Settings</button>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">Edit Subscription Prices</h3>
+          <div id="admin-products-box"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="bottom-nav">
+    <button id="bottom-store" type="button" class="bottom-btn active" onclick="showSection('store')">
+      <span>🛍️</span>
+      <span>Store</span>
+    </button>
+    <button id="bottom-search" type="button" class="bottom-btn" onclick="focusSearchBox()">
+      <span>🔍</span>
+      <span>Search</span>
+    </button>
+    <button id="bottom-orders" type="button" class="bottom-btn" onclick="showSection('orders')">
+      <span>📦</span>
+      <span>Orders (<span id="orders-count-bottom">0</span>)</span>
+    </button>
+  </div>
+
+  <!-- Payment & WhatsApp Checkout Modal -->
+  <div id="checkout-modal" class="modal-overlay hidden">
+    <div class="card modal-card">
+      <div class="flex-
