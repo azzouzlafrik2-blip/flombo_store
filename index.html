@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flombo Store — Wallet, Subscriptions &amp; Gift Cards</title>
+  <style>
+    /* ============================================================
+       1. THEME VARIABLES & COLOR PALETTE
+       ============================================================ */
+    :root {
+      color-scheme: dark;
+      --bg-page: #080c14;
+      --bg-card: #0f172a;
+      --bg-soft: #111827;
+      --bg-input: #090e1a;
+      --bg-elevated: #131c31;
+      --border: #1e293b;
+      --border-light: rgba(148, 163, 184, 0.22);
+      --border-strong: rgba(148, 163, 184, 0.36);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-sub: #cbd5e1;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --green: #059669;
+      --green-hover: #047857;
+      --gold: #fde68a;
+      --emerald: #34d399;
+      --rose: #fda4af;
+      --radius-sm: 8px;
+      --radius-md: 11px;
+      --radius-lg: 14px;
+      --radius-xl: 16px;
+    }
+
+    /* ============================================================
+       2. GLOBAL RESET & BASE STYLES
+       ============================================================ */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+      padding: 12px 12px 92px;
+      line-height: 1.45;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .shell {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* ============================================================
+       3. HEADER & TOP NAVIGATION
+       ============================================================ */
+    .topbar {
+      background-color: #0d1424;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background-color: #6366f1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid #334155;
+      background-color: var(--bg-soft);
+      color: var(--text-sub);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .wa-btn {
+      text-decoration: none;
+      background-color: #064e3b;
+      color: #6ee7b7;
+      border: 1px solid #10b981;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    /* ============================================================
+       4. CONTAINERS, FLEX HELPERS & TYPOGRAPHY
+       ============================================================ */
+    .box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    .box-inset {
+      background-color: var(--bg-input);
+      border: 1px solid #334155;
+      border-radius: var(--radius-md);
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .row-tight {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .muted {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .lbl {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    /* ============================================================
+       5. SEARCH & CATEGORY FILTERS
+       ============================================================ */
+    .search-row {
+      margin-top: 12px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .filter-chip {
+      border: 1px solid #334155;
+      background-color: var(--bg-elevated);
+      color: #e2e8f0;
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background-color: #ffffff;
+      color: #080c14;
+      border-color: #ffffff;
+    }
+
+    /* ============================================================
+       6. FORM CONTROLS & ACTION BUTTONS
+       ============================================================ */
+    input,
+    select {
+      width: 100%;
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid #334155;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    input[type="file"] {
+      padding: 8px;
+      font-size: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      background-color: var(--primary);
+    }
+
+    .btn-green {
+      background-color: var(--green);
+    }
+
+    .btn-dark {
+      background-color: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+    }
+
+    .btn-red {
+      background-color: #4c0519;
+      color: var(--rose);
+      border: 1px solid #f43f5e;
+    }
+
+    /* ============================================================
+       7. PRODUCT CATALOG CARDS & APP BADGES
+       ============================================================ */
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .prod-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .prod-cat {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      background-color: #1e293b;
+      color: #a5b4fc;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .prod-name {
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .price-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border-light);
+      padding: 8px 10px;
+      border-radius: 13px;
+      flex-shrink: 0;
+    }
+
+    .app-photo {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .photo-snap {
+      background-color: #fffc00;
+      color: #111827;
+    }
+
+    .photo-spotify {
+      background-color: #1db954;
+      color: #090d16;
+    }
+
+    .photo-insta {
+      background-color: #dd2a7b;
+      color: #ffffff;
+    }
+
+    .photo-apple {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .price-da {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      text-align: right;
+    }
+
+    .price-usd {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--emerald);
+      text-align: right;
+    }
+
+    .dur-pills {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .dur-btn {
+      border: 1px solid #334155;
+      background-color: var(--bg-soft);
+      color: var(--text-sub);
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .dur-btn.active {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .gc-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .prod-foot {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* ============================================================
+       8. WALLET, SCREENSHOT UPLOAD, PROMO & PAYMENT
+       ============================================================ */
+    .wallet-box {
+      background-color: var(--bg-input);
+      border: 1px solid #334155;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin: 10px 0;
+    }
+
+    .wallet-bal {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--emerald);
+    }
+
+    .promo-banner {
+      background-color: var(--bg-input);
+      border: 1px solid #334155;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin: 10px 0;
+    }
+
+    .pay-choice {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .pay-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background-color: var(--bg-soft);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pay-btn.active {
+      border-color: var(--primary);
+      background-color: #1e1b4b;
+      color: #ffffff;
+    }
+
+    .pay-addr {
+      margin-top: 6px;
+      padding: 10px;
+      border-radius: 10px;
+      background-color: var(--bg-input);
+      border: 1px solid #334155;
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 800;
+      word-break: break-all;
+    }
+
+    .shot-preview {
+      margin-top: 8px;
+      max-width: 100%;
+      max-height: 210px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      display: block;
+    }
+
+    .code-pill {
+      display: inline-block;
+      background-color: var(--bg-soft);
+      border: 1px solid #475569;
+      color: var(--gold);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: monospace;
+    }
+
+    .badge-ok {
+      display: inline-block;
+      color: var(--emerald);
+      background-color: #064e3b;
+      border: 1px solid #10b981;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .badge-warn {
+      display: inline-block;
+      color: var(--gold);
+      background-color: #451a03;
+      border: 1px solid #f59e0b;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .progress-bg {
+      width: 100%;
+      height: 8px;
+      background-color: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background-color: #22c55e;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    /* ============================================================
+       9. FIXED BOTTOM NAVIGATION BAR
+       ============================================================ */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      background-color: #0a0f1c;
+      border-top: 1px solid var(--border-light);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      padding: 6px 6px;
+    }
+
+    .bottom-btn {
+      background-color: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .bottom-btn.active {
+      color: #a5b4fc;
+      background-color: #1e1b4b;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- ==========================================================
+         TOP HEADER & NAVIGATION
+         ========================================================== -->
+    <header class="topbar">
+      <div
+        id="brand-box"
+        class="brand-area"
+        onclick="onBrandClick()"
+        ontouchstart="onBrandTouchStart()"
+        ontouchend="onBrandTouchEnd()"
+      >
+        <div class="brand-logo">F</div>
+        <div>
+          <div class="brand-title">Flombo Store</div>
+          <div class="brand-sub">Wallet · Subscriptions &amp; Gift Cards</div>
+        </div>
+      </div>
+
+      <div class="tabs-bar">
+        <button
+          id="tab-store"
+          type="button"
+          class="tab-btn active"
+          onclick="openTab('store')"
+        >
+          Store
+        </button>
+
+        <button
+          id="tab-wallet"
+          type="button"
+          class="tab-btn"
+          onclick="openTab('wallet')"
+        >
+          Wallet (<span id="wallet-top-usd">$0</span>)
+        </button>
+
+        <button
+          id="tab-orders"
+          type="button"
+          class="tab-btn"
+          onclick="openTab('orders')"
+        >
+          Orders (<span id="orders-top-count">0</span>)
+        </button>
+
+        <button
+          id="tab-admin"
+          type="button"
+          class="tab-btn"
+          onclick="openTab('admin')"
+        >
+          Admin
+        </button>
+      </div>
+
+      <a
+        id="wa-support-link"
+        class="wa-btn"
+        href="https://wa.me/213698867215"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        WhatsApp
+      </a>
+    </header>
+
+    <!-- ==========================================================
+         CHECKOUT, WALLET, PROMO & PAYMENT PANEL
+         ========================================================== -->
+    <div id="checkout-panel" class="box hidden">
+      <div class="row" style="margin-bottom:8px;">
+        <b style="font-size:16px;">Checkout</b>
+        <button
+          type="button"
+          class="btn btn-dark"
+          onclick="closeCheckoutPanel()"
+        >
+          Close
+        </button>
+      </div>
+
+      <div id="checkout-product-box" class="box-inset"></div>
+
+      <div class="wallet-box">
+        <div class="row">
+          <b style="font-size:13px;">Flombo Wallet Balance</b>
+          <span id="checkout-wallet-balance" class="wallet-bal">$0.00 (0 DA)</span>
+        </div>
+        <div class="lbl" style="margin-top:8px;">Redeem Wallet Top-Up Code:</div>
+        <div class="row-tight">
+          <input
+            id="checkout-wallet-code"
+            type="text"
+            placeholder="Enter wallet code"
+            style="flex:1;min-width:160px;"
+          />
+          <button
+            type="button"
+            class="btn btn-green"
+            onclick="redeemWalletCode('checkout-wallet-code', 'checkout-wallet-msg')"
+          >
+            Top Up
+          </button>
+        </div>
+        <div id="checkout-wallet-msg" class="muted" style="margin-top:6px;">
+          Redeem a code to add funds directly to your wallet.
+        </div>
+      </div>
+
+      <div class="promo-banner">
+        <div class="lbl">Promo code:</div>
+        <div class="row-tight" style="margin-top:4px;">
+          <input
+            id="promo-input"
+            type="text"
+            placeholder="Enter promo code"
+            style="flex:1;min-width:170px;"
+          />
+          <button
+            type="button"
+            class="btn"
+            onclick="applyPromoDiscount()"
+          >
+            Apply
+          </button>
+        </div>
+        <div id="promo-status-text" class="muted" style="margin-top:6px;">
+          Enter a promo code to update the price.
+        </div>
+      </div>
+
+      <div class="promo-banner">
+        <div class="row">
+          <b style="font-size:12px;">6-Order Loyalty Cycle</b>
+          <span id="cycle-badge" class="badge-warn">0 / 6</span>
+        </div>
+        <div class="progress-bg">
+          <div id="cycle-bar" class="progress-bar" style="width:0%;"></div>
+        </div>
+        <div id="cycle-desc" class="muted" style="margin-top:6px;"></div>
+      </div>
+
+      <div id="payment-methods-box">
+        <div class="pay-choice">
+          <button
+            id="btn-method-RedotPay"
+            type="button"
+            class="pay-btn active"
+            onclick="choosePayMethod('RedotPay')"
+          >
+            RedotPay UID
+          </button>
+          <button
+            id="btn-method-BaridiMob"
+            type="button"
+            class="pay-btn"
+            onclick="choosePayMethod('BaridiMob')"
+          >
+            BaridiMob
+          </button>
+          <button
+            id="btn-method-Wallet"
+            type="button"
+            class="pay-btn"
+            onclick="choosePayMethod('Wallet')"
+          >
+            Wallet Pay
+          </button>
+        </div>
+
+        <div id="manual-pay-box">
+          <div id="payment-label" class="muted"></div>
+          <div id="payment-value" class="pay-addr"></div>
+        </div>
+
+        <div id="wallet-pay-box" class="box-inset hidden" style="margin-top:8px;">
+          <div style="font-weight:800;font-size:13px;">Pay Using Flombo Wallet</div>
+          <div id="wallet-pay-summary" class="muted" style="margin-top:4px;"></div>
+          <div style="margin-top:10px;">
+            <label class="lbl">Attach Payment Screenshot:</label>
+            <input
+              id="wallet-shot-input"
+              type="file"
+              accept="image/*"
+              onchange="handleShotUpload(this, 'wallet-shot-preview')"
+            />
+            <img
+              id="wallet-shot-preview"
+              class="shot-preview hidden"
+              alt="Payment Screenshot"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="row-tight" style="margin-top:10px;">
+        <button
+          type="button"
+          class="btn btn-dark"
+          onclick="copyPaymentAddress()"
+        >
+          Copy Payment
+        </button>
+        <button
+          type="button"
+          class="btn btn-green"
+          style="flex:1;"
+          onclick="sendOrderWhatsApp()"
+        >
+          Send Order on WhatsApp
+        </button>
+      </div>
+    </div>
+
+    <!-- ==========================================================
+         STOREFRONT CATALOG SECTION
+         ========================================================== -->
+    <section id="view-store">
+      <div class="box">
+        <div class="section-title">Flombo Store</div>
+        <div class="section-sub">
+          Wallet Top-Up Codes · 6-Order Loyalty Cycle · RedotPay UID &amp; BaridiMob
+        </div>
+
+        <div class="search-row">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search Snapchat+, Spotify, Insta+, Apple Gift Card..."
+            oninput="updateSearch(this.value)"
+          />
+        </div>
+
+        <div class="filter-group">
+          <button
+            id="filter-ALL"
+            type="button"
+            class="filter-chip active"
+            onclick="updateCategory('ALL')"
+          >
+            All
+          </button>
+          <button
+            id="filter-Subscriptions"
+            type="button"
+            class="filter-chip"
+            onclick="updateCategory('Subscriptions')"
+          >
+            Subscriptions
+          </button>
+          <button
+            id="filter-Gift Cards"
+            type="button"
+            class="filter-chip"
+            onclick="updateCategory('Gift Cards')"
+          >
+            Gift Cards
+          </button>
+        </div>
+      </div>
+
+      <div id="catalog-grid" class="grid-cards"></div>
+    </section>
+
+    <!-- ==========================================================
+         WALLET & SCREENSHOT PAYMENT SECTION
+         ========================================================== -->
+    <section id="view-wallet" class="hidden">
+      <div class="box">
+        <div class="row">
+          <div>
+            <div class="section-title">Flombo Wallet</div>
+            <div class="section-sub">
+              Redeem top-up codes and attach your payment screenshot
+            </div>
+          </div>
+          <div id="wallet-page-balance" class="wallet-bal">$0.00 (0 DA)</div>
+        </div>
+
+        <div class="wallet-box">
+          <label class="lbl">Enter Wallet Top-Up Code:</label>
+          <div class="row-tight">
+            <input
+              id="page-wallet-code"
+              type="text"
+              placeholder="Enter top-up code"
+              style="flex:1;min-width:170px;"
+            />
+            <button
+              type="button"
+              class="btn btn-green"
+              onclick="redeemWalletCode('page-wallet-code', 'page-wallet-msg')"
+            >
+              Redeem Code
+            </button>
+          </div>
+          <div id="page-wallet-msg" class="muted" style="margin-top:6px;">
+            Funds are added directly to your wallet balance.
+          </div>
+        </div>
+
+        <div class="box-inset">
+          <b style="display:block;font-size:14px;margin-bottom:6px;">
+            Payment Screenshot Upload
+          </b>
+          <div class="muted" style="margin-bottom:8px;">
+            Select your payment screenshot to attach or send to WhatsApp support.
+          </div>
+          <input
+            id="page-shot-input"
+            type="file"
+            accept="image/*"
+            onchange="handleShotUpload(this, 'page-shot-preview')"
+          />
+          <img
+            id="page-shot-preview"
+            class="shot-preview hidden"
+            alt="Payment Screenshot"
+          />
+          <div id="shot-status-text" class="muted" style="margin-top:8px;">
+            No screenshot attached yet.
+          </div>
+          <div class="row-tight" style="margin-top:10px;">
+            <button
+              type="button"
+              class="btn btn-green"
+              onclick="sendWalletWhatsApp()"
+            >
+              Send Wallet / Screenshot on WhatsApp
+            </button>
+            <button
+              type="button"
+              class="btn btn-dark"
+              onclick="clearAttachedShot()"
+            >
+              Clear Screenshot
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         ORDERS HISTORY SECTION
+         ========================================================== -->
+    <section id="view-orders" class="hidden">
+      <div class="box row">
+        <b class="section-title">My Orders</b>
+        <button
+          type="button"
+          class="btn btn-red"
+          onclick="clearOrderHistory()"
+        >
+          Clear
+        </button>
+      </div>
+      <div id="orders-list"></div>
+    </section>
+
+    <!-- ==========================================================
+         ADMIN CONTROL SECTION
+         ========================================================== -->
+    <section id="view-admin" class="hidden">
+      <div id="admin-login-panel" class="box" style="max-width:390px;margin:0 auto;">
+        <b style="display:block;font-size:16px;margin-bottom:8px;">Admin Passcode</b>
+        <form onsubmit="unlockAdminPanel(event)">
+          <input
+            id="admin-pass-input"
+            type="password"
+            placeholder="Enter passcode"
+            required
+            style="margin-bottom:10px;"
+          />
+          <button type="submit" class="btn" style="width:100%;">Unlock Admin</button>
+        </form>
+        <div
+          id="admin-err-msg"
+          class="hidden"
+          style="color:#fda4af;font-size:12px;margin-top:8px;"
+        >
+          Wrong passcode
+        </div>
+      </div>
+
+      <div id="admin-main-panel" class="hidden">
+        <div class="box row">
+          <b class="section-title">Admin Panel</b>
+          <div class="row-tight">
+            <button
+              type="button"
+              class="btn btn-green"
+              onclick="copyPageHTML()"
+            >
+              Copy HTML
+            </button>
+            <button
+              type="button"
+              class="btn btn-dark"
+              onclick="lockAdminPanel()"
+            >
+              Lock
+            </button>
+          </div>
+        </div>
+
+        <div class="box">
+          <b style="display:block;font-size:15px;margin-bottom:6px;">
+            Wallet Top-Up Codes Generator ($5 &amp; $10)
+          </b>
+          <div class="muted" style="margin-bottom:10px;">
+            Generate $5 or $10 top-up codes for customers after payment.
+          </div>
+          <div class="row-tight" style="margin-bottom:10px;">
+            <button
+              type="button"
+              class="btn btn-green"
+              onclick="generateWalletCode(5)"
+            >
+              Create $5 Code
+            </button>
+            <button
+              type="button"
+              class="btn"
+              onclick="generateWalletCode(10)"
+            >
+              Create $10 Code
+            </button>
+            <button
+              type="button"
+              class="btn btn-dark"
+              onclick="clearUsedWalletCodes()"
+            >
+              Clear Used
+            </button>
+          </div>
+          <div id="admin-wallet-codes-list"></div>
+        </div>
+
+        <div class="box">
+          <b style="display:block;font-size:15px;margin-bottom:6px;">
+            Confirm Orders &amp; 6-Order Cycle
+          </b>
+          <div id="admin-cycle-summary" class="muted" style="margin-bottom:10px;"></div>
+          <div class="row-tight" style="margin-bottom:10px;">
+            <button
+              type="button"
+              class="btn btn-green"
+              onclick="approveFreeSixth()"
+            >
+              Approve 6th Order FREE
+            </button>
+            <button
+              type="button"
+              class="btn btn-dark"
+              onclick="resetCycleToZero()"
+            >
+              Reset Cycle (0/6)
+            </button>
+          </div>
+          <div id="admin-queue-list"></div>
+        </div>
+
+        <div class="box">
+          <b style="display:block;font-size:15px;margin-bottom:10px;">
+            Payment Details &amp; WhatsApp
+          </b>
+          <div class="grid-2">
+            <div>
+              <label class="lbl">RedotPay UID</label>
+              <input id="admin-redot" type="text" />
+            </div>
+            <div>
+              <label class="lbl">BaridiMob RIP</label>
+              <input id="admin-baridi" type="text" />
+            </div>
+            <div>
+              <label class="lbl">WhatsApp</label>
+              <input id="admin-wa" type="text" />
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn btn-green"
+            onclick="saveAdminPayment()"
+          >
+            Save Payment
+          </button>
+        </div>
+
+        <div class="box">
+          <b style="display:block;font-size:15px;margin-bottom:10px;">
+            Edit Subscription Prices
+          </b>
+          <div id="admin-prices-list"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================================================
+       FIXED BOTTOM BAR
+       ============================================================ -->
+  <div class="bottom-nav">
+    <button
+      id="bnav-store"
+      type="button"
+      class="bottom-btn active"
+      onclick="openTab('store')"
+    >
+      Store
+    </button>
+    <button
+      id="bnav-wallet"
+      type="button"
+      class="bottom-btn"
+      onclick="openTab('wallet')"
+    >
+      Wallet (<span id="wallet-bot-usd">$0</span>)
+    </button>
+    <button
+      id="bnav-search"
+      type="button"
+      class="bottom-btn"
+      onclick="focusSearchField()"
+    >
+      Search
+    </button>
+    <button
+      id="bnav-orders"
+      type="button"
+      class="bottom-btn"
+      onclick="openTab('orders')"
+    >
+      Orders (<span id="orders-bottom-count">0</span>)
+    </button>
+  </div>
+
+  <script>
+    /* ============================================================
+       A. CONSTANTS, STORAGE KEYS & DEFAULT DATA
+       ============================================================ */
+    var PASSCODE = "Aami1ne";
+    var PROMO_CODE = "LADIFF23";
+    var PROMO_PCT = 0.07;
+    var CYCLE_GOAL = 6;
+    var DA_PER_USD = 250;
+
+    var STORAGE = {
+      products: "flombo_store_v36_products",
+      config: "flombo_store_v36_config",
+      orders: "flombo_store_v36_orders",
+      queue: "flombo_store_v36_queue",
+      step: "flombo_store_v36_step",
+      free: "flombo_store_v36_free",
+      wallet: "flombo_store_v36_wallet",
+      codes: "flombo_store_v36_wallet_codes"
+    };
+
+    var DEFAULT_CFG = {
+      redot: "UID: 10000000 (USDT)",
+      baridi: "RIP: 00799999000000000000 — Flombo Store",
+      wa: "0698867215"
+    };
+
+    var DEFAULT_PRODS = [
+      {
+        id: "snapchat-plus",
+        name: "Snapchat+",
+        cat: "Subscriptions",
+        badge: "SC+",
+        badgeCls: "photo-snap",
+        durs: {
+          "1m": { da: 750, usd: 2.99 },
+          "12m": { da: 2700, usd: 11 }
+        }
+      },
+      {
+        id: "spotify-premium",
+        name: "Spotify Premium",
+        cat: "Subscriptions",
+        badge: "SP",
+        badgeCls: "photo-spotify",
+        durs: {
+          "1m": { da: 650, usd: 2.66 },
+          "12m": { da: 2500, usd: 10 }
+        }
+      },
+      {
+        id: "insta-plus",
+        name: "Insta+",
+        cat: "Subscriptions",
+        badge: "IG+",
+        badgeCls: "photo-insta",
+        durs: {
+          "1m": { da: 700, usd: 2.89 },
+          "12m": { da: 2600, usd: 10.5 }
+        }
+      },
+      {
+        id: "apple-gift-card",
+        name: "Apple Gift Card",
+        cat: "Gift Cards",
+        badge: "GC",
+        badgeCls: "photo-apple",
+        gcs: [
+          { country: "United States", label: "$10 Gift Card", da: 2600, usd: 10 },
+          { country: "United States", label: "$25 Gift Card", da: 6400, usd: 25 },
+          { country: "France", label: "€10 Gift Card", da: 2800, usd: 11 },
+          { country: "UAE", label: "50 AED Gift Card", da: 3400, usd: 14 }
+        ]
+      }
+    ];
+
+    /* ============================================================
+       B. UTILITY & STORAGE HELPERS
+       ============================================================ */
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function(ch) {
+        return ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[ch];
+      });
+    }
+
+    function num(v) {
+      var n = Number(v);
+      return isFinite(n) && n >= 0 ? n : 0;
+    }
+
+    function roundUsd(v) {
+      return Math.round(num(v) * 100) / 100;
+    }
+
+    function cloneObj(o) {
+      return JSON.parse(JSON.stringify(o));
+    }
+
+    function loadVal(k, fallback) {
+      try {
+        var raw = localStorage.getItem(k);
+        if (!raw) {
+          return cloneObj(fallback);
+        }
+        var parsed = JSON.parse(raw);
+        return parsed == null ? cloneObj(fallback) : parsed;
+      } catch (e) {
+        return cloneObj(fallback);
+      }
+    }
+
+    function saveVal(k, val) {
+      try {
+        localStorage.setItem(k, JSON.stringify(val));
+      } catch (e) {}
+    }
+
+    /* ============================================================
+       C. APPLICATION STATE INITIALIZATION
+       ============================================================ */
+    var prods = loadVal(STORAGE.products, DEFAULT_PRODS);
+    var cfg = loadVal(STORAGE.config, DEFAULT_CFG);
+    var orders = loadVal(STORAGE.orders, []);
+    var queue = loadVal(STORAGE.queue, []);
+    var walletUsd = roundUsd(loadVal(STORAGE.wallet, 0));
+    var walletCodes = loadVal(STORAGE.codes, []);
+    var step = Math.min(
+      CYCLE_GOAL,
+      Math.max(0, parseInt(loadVal(STORAGE.step, 0), 10) || 0)
+    );
+    var freeApproved = Boolean(loadVal(STORAGE.free, false));
+
+    var catFilter = "ALL";
+    var searchQuery = "";
+    var picks = {};
+    var payMethod = "RedotPay";
+    var draft = null;
+    var promoActive = false;
+    var adminOpen = false;
+    var shotName = "";
+    var shotDataUrl = "";
+    var clicks = 0;
+    var clickTimer = null;
+    var holdTimer = null;
+
+    /* ============================================================
+       D. BRAND TRIGGERS & WHATSAPP HELPERS
+       ============================================================ */
+    function onBrandClick() {
+      clicks += 1;
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(function() {
+        clicks = 0;
+      }, 1600);
+      if (clicks >= 5) {
+        clicks = 0;
+        openTab("admin");
+      }
+    }
+
+    function onBrandTouchStart() {
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(function() {
+        openTab("admin");
+      }, 800);
+    }
+
+    function onBrandTouchEnd() {
+      clearTimeout(holdTimer);
+    }
+
+    function waPhone() {
+      var d = String((cfg && cfg.wa) || "0698867215").replace(/\D+/g, "");
+      if (d.indexOf("0") === 0) {
+        d = "213" + d.slice(1);
+      }
+      return /^\d{7,15}$/.test(d) ? d : "213698867215";
+    }
+
+    function waLink(text) {
+      return "https://wa.me/" + waPhone() + "?text=" + encodeURIComponent(String(text || ""));
+    }
+
+    function syncSupport() {
+      var a = document.getElementById("wa-support-link");
+      if (a) {
+        a.href = waLink("Hello Flombo Store");
+      }
+    }
+
+    /* ============================================================
+       E. TAB NAVIGATION, SEARCH & CATEGORY FILTERING
+       ============================================================ */
+    function openTab(tabName) {
+      document.getElementById("view-store").classList.toggle("hidden", tabName !== "store");
+      document.getElementById("view-wallet").classList.toggle("hidden", tabName !== "wallet");
+      document.getElementById("view-orders").classList.toggle("hidden", tabName !== "orders");
+      document.getElementById("view-admin").classList.toggle("hidden", tabName !== "admin");
+
+      document.getElementById("tab-store").classList.toggle("active", tabName === "store");
+      document.getElementById("tab-wallet").classList.toggle("active", tabName === "wallet");
+      document.getElementById("tab-orders").classList.toggle("active", tabName === "orders");
+      document.getElementById("tab-admin").classList.toggle("active", tabName === "admin");
+
+      document.getElementById("bnav-store").classList.toggle("active", tabName === "store" && !searchQuery);
+      document.getElementById("bnav-wallet").classList.toggle("active", tabName === "wallet");
+      document.getElementById("bnav-orders").classList.toggle("active", tabName === "orders");
+
+      if (tabName === "wallet") {
+        syncWalletUI();
+      }
+      if (tabName === "orders") {
+        drawOrders();
+      }
+      if (tabName === "admin") {
+        drawAdmin();
+      }
+    }
+
+    function focusSearchField() {
+      openTab("store");
+      var inp = document.getElementById("search-input");
+      if (inp) {
+        inp.focus();
+      }
+    }
+
+    function updateSearch(val) {
+      searchQuery = String(val || "").trim().toLowerCase();
+      document.getElementById("bnav-search").classList.toggle("active", Boolean(searchQuery));
+      document.getElementById("bnav-store").classList.toggle("active", !searchQuery);
+      drawCatalog();
+    }
+
+    function updateCategory(c) {
+      catFilter = c;
+      ["ALL", "Subscriptions", "Gift Cards"].forEach(function(item) {
+        var b = document.getElementById("filter-" + item);
+        if (b) {
+          b.classList.toggle("active", item === c);
+        }
+      });
+      drawCatalog();
+    }
+
+    /* ============================================================
+       F. WALLET CODES, TOP-UP & SCREENSHOT HANDLERS
+       ============================================================ */
+    function walletDaBalance() {
+      return Math.round(num(walletUsd) * DA_PER_USD);
+    }
+
+    function syncWalletUI() {
+      var shortUsd = "$" + roundUsd(walletUsd);
+      var fullBal = "$" + roundUsd(walletUsd).toFixed(2) + " (" + walletDaBalance().toLocaleString() + " DA)";
+
+      var tTop = document.getElementById("wallet-top-usd");
+      var tBot = document.getElementById("wallet-bot-usd");
+      var pBal = document.getElementById("wallet-page-balance");
+      var cBal = document.getElementById("checkout-wallet-balance");
+      var wPay = document.getElementById("wallet-pay-summary");
+
+      if (tTop) {
+        tTop.textContent = shortUsd;
+      }
+      if (tBot) {
+        tBot.textContent = shortUsd;
+      }
+      if (pBal) {
+        pBal.textContent = fullBal;
+      }
+      if (cBal) {
+        cBal.textContent = fullBal;
+      }
+      if (wPay) {
+        var needed = draft ? "$" + draft.usd + " (" + draft.da.toLocaleString() + " DA)" : "Select a product";
+        wPay.textContent = "Order Total: " + needed + " · Your Balance: " + fullBal;
+      }
+    }
+
+    function makeRandomCode(amountUsd) {
+      var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      var part = "";
+      for (var i = 0; i < 6; i++) {
+        part += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return "FLW" + amountUsd + "-" + part;
+    }
+
+    function generateWalletCode(amountUsd) {
+      var amt = amountUsd === 10 ? 10 : 5;
+      var rec = {
+        code: makeRandomCode(amt),
+        amount: amt,
+        used: false,
+        created: new Date().toLocaleString()
+      };
+      walletCodes.unshift(rec);
+      saveVal(STORAGE.codes, walletCodes);
+      drawAdmin();
+    }
+
+    function copyTextValue(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(
+          function() {
+            alert("Copied: " + txt);
+          },
+          function() {
+            alert(txt);
+          }
+        );
+      } else {
+        alert(txt);
+      }
+    }
+
+    function clearUsedWalletCodes() {
+      var left = [];
+      for (var i = 0; i < walletCodes.length; i++) {
+        if (!walletCodes[i].used) {
+          left.push(walletCodes[i]);
+        }
+      }
+      walletCodes = left;
+      saveVal(STORAGE.codes, walletCodes);
+      drawAdmin();
+    }
+
+    function redeemWalletCode(inputId, msgId) {
+      var inp = document.getElementById(inputId);
+      var msg = document.getElementById(msgId);
+      var entered = inp ? inp.value.trim().toUpperCase() : "";
+
+      if (!entered) {
+        if (msg) {
+          msg.style.color = "#fda4af";
+          msg.textContent = "Please enter a wallet code.";
+        }
+        return;
+      }
+
+      var foundIndex = -1;
+      for (var i = 0; i < walletCodes.length; i++) {
+        if (String(walletCodes[i].code || "").toUpperCase() === entered) {
+          foundIndex = i;
+          break;
+        }
+      }
+
+      if (foundIndex === -1) {
+        if (msg) {
+          msg.style.color = "#fda4af";
+          msg.textContent = "Code not found.";
+        }
+        return;
+      }
+
+      if (walletCodes[foundIndex].used) {
+        if (msg) {
+          msg.style.color = "#fda4af";
+          msg.textContent = "This code has already been used.";
+        }
+        return;
+      }
+
+      var addedUsd = num(walletCodes[foundIndex].amount);
+      walletCodes[foundIndex].used = true;
+      walletCodes[foundIndex].usedAt = new Date().toLocaleString();
+      walletUsd = roundUsd(walletUsd + addedUsd);
+
+      saveVal(STORAGE.codes, walletCodes);
+      saveVal(STORAGE.wallet, walletUsd);
+
+      if (inp) {
